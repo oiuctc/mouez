@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sudan E-Government Decision Support Dashboard</title>
+
+    <!-- 
+      [EN] Fonts Integration: Google Fonts (Noto Kufi Arabic for Arabic and Lora/Inter for English text)
+      [AR] دمج الخطوط: خطوط جوجل (خط "Noto Kufi Arabic" للغة العربية و "Lora/Inter" للنصوص الإنجليزية)
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Noto+Kufi+Arabic:wght@300;500;700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap"
+        rel="stylesheet">
+
+    <!-- 
+      [EN] Chart.js CDN for interactive and highly premium visualizations
+      [AR] مكتبة Chart.js لإنشاء رسومات بيانية تفاعلية واحترافية للغاية
+    -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* =========================================
+          [EN] DESIGN TOKENS & CUSTOM CSS VARIABLES
+          [AR] الرموز التصميمية ومتغيرات لغة التنسيق CSS
+          =========================================
+        */
+        :root {
+            --sand-color: #C8A96E;
+            --deep-color: #0E1721;
+            --teal-color: #27A080;
+            --rust-color: #D05A3E;
+            --gold-color: #E8B84B;
+            --ivory-color: #F0EBE0;
+            --slate-color: #334155;
+            --muted-color: #7A8BA0;
+            --bg-color: #0B1520;
+            --card-color: #121F30;
+            --border-color: #1E2F45;
+            --accent-color: #2A4A6E;
+
+            --font-en-serif: 'Lora', 'Palatino Linotype', 'Book Antiqua', serif;
+            --font-en-sans: 'Inter', sans-serif;
+            --font-ar: 'Noto Kufi Arabic', sans-serif;
+        }
+
+        /* =========================================
+          [EN] GENERAL BODY RESET & BASE THEME
+          [AR] الإعدادات الأساسية لصفحة العرض والسمة الافتراضية
+          =========================================
+        */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--ivory-color);
+            font-family: var(--font-en-sans);
+            transition: background-color 0.3s ease;
+            line-height: 1.5;
+            padding-bottom: 40px;
+        }
+
+        /* Support for RTL / دعم اتجاه القراءة من اليمين لليسار */
+        body.rtl {
+            font-family: var(--font-ar);
+            direction: rtl;
+            text-align: right;
+        }
+
+        /* =========================================
+          [EN] TYPOGRAPHY & TEXT STYLES
+          [AR] تنسيقات الخطوط والنصوص العريضة
+          =========================================
+        */
+        h1,
+        h2,
+        h3,
+        h4 {
+            font-family: var(--font-en-serif);
+            font-weight: 800;
+        }
+
+        body.rtl h1,
+        body.rtl h2,
+        body.rtl h3,
+        body.rtl h4 {
+            font-family: var(--font-ar);
+            font-weight: 700;
+        }
+
+        p {
+            font-size: 14px;
+            color: var(--muted-color);
+        }
+
+        strong {
+            color: var(--ivory-color);
+        }
+
+        /* =========================================
+          [EN] MAIN LAYOUT COMPONENTS & WRAPPERS
+          [AR] مكونات الهيكل العام وإطارات العرض
+          =========================================
+        */
+        .header-container {
+            background-color: var(--card-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            min-height: 70px;
+        }
+
+        .header-logo-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-tag {
+            background: linear-gradient(135deg, var(--sand-color), var(--gold-color));
+            color: var(--deep-color);
+            font-weight: 900;
+            font-size: 11px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            letter-spacing: 1.5px;
+            font-family: var(--font-en-sans);
+        }
+
+        .header-titles {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-main-title {
+            color: var(--ivory-color);
+            font-size: 16px;
+            line-height: 1.2;
+            font-weight: 800;
+        }
+
+        .header-sub-title {
+            color: var(--muted-color);
+            font-size: 11px;
+            margin-top: 3px;
+        }
+
+        .nav-and-lang {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        nav {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            color: var(--muted-color);
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            color: var(--ivory-color);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-btn.active {
+            background-color: var(--sand-color);
+            color: var(--deep-color);
+            font-weight: 800;
+        }
+
+        .lang-switch-btn {
+            background-color: var(--slate-color);
+            color: var(--ivory-color);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 700;
+            transition: background 0.2s;
+        }
+
+        .lang-switch-btn:hover {
+            background-color: var(--accent-color);
+        }
+
+        /* =========================================
+          [EN] INTERACTIVE DASHBOARD CONTAINER
+          [AR] وعاء لوحة القيادة التفاعلية الرئيسي
+          =========================================
+        */
+        .main-content {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 24px 20px;
+        }
+
+        /* =========================================
+          [EN] CARDS & CHIPS STYLING
+          [AR] تنسيق البطاقات والشرائح التوضيحية
+          =========================================
+        */
+        .dashboard-card {
+            background-color: var(--card-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .dashboard-card:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .chip {
+            display: inline-block;
+            background-color: rgba(122, 139, 160, 0.15);
+            color: var(--muted-color);
+            border: 1px solid rgba(122, 139, 160, 0.3);
+            border-radius: 4px;
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            padding: 2px 8px;
+            text-transform: uppercase;
+            vertical-align: middle;
+        }
+
+        .chip-gold {
+            background-color: rgba(232, 184, 75, 0.15);
+            color: var(--gold-color);
+            border: 1px solid rgba(232, 184, 75, 0.3);
+        }
+
+        .chip-rust {
+            background-color: rgba(208, 90, 62, 0.15);
+            color: var(--rust-color);
+            border: 1px solid rgba(208, 90, 62, 0.3);
+        }
+
+        .chip-teal {
+            background-color: rgba(39, 160, 128, 0.15);
+            color: var(--teal-color);
+            border: 1px solid rgba(39, 160, 128, 0.3);
+        }
+
+        /* =========================================
+          [EN] SCREEN 0 (PROFILE) SPECIFIC GRID & LAYOUT
+          [AR] تخطيط شبكة شاشة الملف الشخصي (الشاشة الأولى)
+          =========================================
+        */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-container {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            .nav-and-lang {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            nav {
+                justify-content: space-around;
+            }
+        }
+
+        /* =========================================
+          [EN] SLIDER COMPONENT STYLING (MODERN DESIGN)
+          [AR] تنسيق شريط التمرير التفاعلي (تصميم عصري وجذاب)
+          =========================================
+        */
+        .slider-wrapper {
+            margin-bottom: 14px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            background-color: rgba(255, 255, 255, 0.015);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s;
+        }
+
+        .slider-wrapper.highlight {
+            background-color: rgba(200, 169, 110, 0.06);
+            border-color: var(--sand-color);
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .slider-title {
+            color: var(--ivory-color);
+            font-size: 13px;
+        }
+
+        .slider-wrapper.highlight .slider-title {
+            font-weight: 700;
+            color: var(--sand-color);
+        }
+
+        .slider-value-badge {
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 4px;
+            min-width: 25px;
+            text-align: center;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-color);
+            outline: none;
+            cursor: pointer;
+            margin: 10px 0 5px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--teal-color);
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .slider-wrapper.highlight input[type="range"]::-webkit-slider-thumb {
+            background: var(--sand-color);
+        }
+
+        .slider-footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9px;
+            color: var(--muted-color);
+            margin-top: 4px;
+        }
+
+        /* =========================================
+          [EN] BUTTONS DESIGN & ACTION BAR
+          [AR] تصميم الأزرار التفاعلية وشريط الإجراءات
+          =========================================
+        */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--sand-color), var(--gold-color));
+            color: var(--deep-color);
+            border: none;
+            border-radius: 8px;
+            padding: 13px 38px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 22px rgba(200, 169, 110, 0.35);
+            transition: all 0.2s;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(200, 169, 110, 0.5);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--muted-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 13px 24px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .btn-secondary:hover {
+            color: var(--ivory-color);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        /* =========================================
+          [EN] RESULTS & GAUGE METERS
+          [AR] شاشات النتائج وأجهزة قياس الأداء (الجوجز)
+          =========================================
+        */
+        .gauge-flex-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .gauge-card {
+            text-align: center;
+            flex: 1;
+            min-width: 140px;
+            padding: 10px;
+        }
+
+        .gauge-label {
+            color: var(--ivory-color);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-top: 5px;
+        }
+
+        .gauge-note {
+            color: var(--muted-color);
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .results-sub-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .results-sub-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* =========================================
+          [EN] DRIVER CARD SPECIFIC LAYOUT
+          [AR] تخطيط وتصميم بطاقة "المحرك المسيطر للجودة"
+          =========================================
+        */
+        .driver-card-header {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .driver-avatar {
+            background-color: var(--sand-color);
+            color: var(--deep-color);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-weight: 900;
+            font-size: 18px;
+            line-height: 1.1;
+        }
+
+        .driver-desc-area {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .driver-desc-title {
+            color: var(--ivory-color);
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .driver-desc-accent {
+            color: var(--gold-color);
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .driver-interpretation-text {
+            background-color: rgba(200, 169, 110, 0.08);
+            border-radius: 8px;
+            padding: 12px 14px;
+            color: var(--muted-color);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        /* =========================================
+          [EN] RECOMMENDATIONS STYLING (DYNAMIC CARDS)
+          [AR] تصميم بطاقات التوصيات الإستراتيجية (بطاقات مرنة)
+          =========================================
+        */
+        .rec-item-card {
+            border-left: 4px solid var(--border-color);
+            background-color: var(--card-color);
+            border-radius: 0 10px 10px 0;
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        body.rtl .rec-item-card {
+            border-left: none;
+            border-right: 4px solid var(--border-color);
+            border-radius: 10px 0 0 10px;
+        }
+
+        .rec-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            gap: 10px;
+        }
+
+        .rec-title-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .rec-title-text {
+            color: var(--ivory-color);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .rec-impact-label {
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .rec-body-text {
+            color: var(--muted-color);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* =========================================
+          [EN] FOOTER & METHODOLOGY STYLING
+          [AR] ذيل الصفحة والملاحظات المنهجية
+          =========================================
+        */
+        .footer-note {
+            border-top: 1px solid var(--border-color);
+            padding: 15px 20px;
+            text-align: center;
+            color: var(--muted-color);
+            font-size: 11px;
+            margin-top: 40px;
+            line-height: 1.6;
+        }
+
+        /* =========================================
+          [EN] UTILITIES & VISIBILITY STATES
+          [AR] أدوات مساعدة وحالات الإخفاء والإظهار
+          =========================================
+        */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Interactive transition styles */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 
+      [EN] HEADER SECTION: Holds Navigation tabs, main branding, and language switcher
+      [AR] قسم الترويسة الرئيسية: يحتوي على علامات تبويب التنقل، الشعار، ومبدل اللغة
+    -->
+    <header class="header-container">
+        <div class="header-logo-area">
+            <div class="logo-tag">AI·POI</div>
+            <div class="header-titles">
+                <div class="header-main-title" id="header-title-text">Sudan E-Government Decision Support</div>
+                <div class="header-sub-title" id="header-sub-text">Random Forest ML • N=216 • 35 Quality Dimensions
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-and-lang">
+            <nav id="navigation-bar">
+                <!-- Navigation buttons will be rendered here dynamically based on language -->
+            </nav>
+            <button class="lang-switch-btn" id="lang-switch-btn" onclick="toggleLanguage()">العربية</button>
+        </div>
+    </header>
+
+    <!-- 
+      [EN] MAIN CONTENT: Dynamic workspace where screens are loaded on navigation
+      [AR] المحتوى الرئيسي: مساحة عمل تفاعلية يتم شحن الشاشات فيها بناء على تبويبات التنقل
+    -->
+    <main class="main-content" id="main-content-area">
+        <!-- Dynamically populated screen contents -->
+    </main>
+
+    <!-- 
+      [EN] STATIC FOOTER SUMMARY
+      [AR] ذيل الصفحة الثابت لعرض معلومات البحث المنهجية
+    -->
+    <footer class="footer-note" id="footer-text">
+        AI-POI-Sudan Dashboard • Z.AI Research 2026 • Targets: Satisfaction (SAT), Intention to Use (INT), Overall
+        Quality (OQ)
+    </footer>
+
+    <!-- 
+      ========================================================================
+      [EN] JAVASCRIPT: THE BRAIN OF THE DASHBOARD
+      [AR] جافا سكريبت: عصب لوحة القيادة الذكي لعمليات التنبؤ والمحاكاة
+      ========================================================================
+    -->
+    <script>
+        // --- EMBEDDED MODEL DATA (Random Forest structure for Sudan E-government) ---
+        // --- بيانات النموذج المدمجة (هياكل نماذج الغابات العشوائية المدربة) ---
+        const _MD = '{"sat_forest":[{"f":33,"t":2.5,"l_":{"f":33,"t":1.5,"l_":{"l":true,"v":1.0},"r_":{"l":true,"v":2.0}},"r_":{"f":33,"t":3.5,"l_":{"l":true,"v":3.0},"r_":{"f":33,"t":4.5,"l_":{"l":true,"v":4.0},"r_":{"l":true,"v":5.0}}}},{"f":33,"t":2.5,"l_":{"f":33,"t":1.5,"l_":{"l":true,"v":1.0},"r_":{"l":true,"v":2.0}},"r_":{"f":33,"t":3.5,"l_":{"l":true,"v":3.0},"r_":{"f":33,"t":4.5,"l_":{"l":true,"v":4.0},"r_":{"l":true,"v":5.0}}}},{"f":33,"t":2.5,"l_":{"f":33,"t":1.5,"l_":{"l":true,"v":1.0},"r_":{"l":true,"v":2.0}},"r_":{"f":33,"t":3.5,"l_":{"l":true,"v":3.0},"r_":{"f":33,"t":4.5,"l_":{"l":true,"v":4.0},"r_":{"l":true,"v":5.0}}}},{"f":33,"t":2.5,"l_":{"f":33,"t":1.5,"l_":{"l":true,"v":1.0},"r_":{"l":true,"v":2.0}},"r_":{"f":33,"t":3.5,"l_":{"l":true,"v":3.0},"r_":{"f":33,"t":4.5,"l_":{"l":true,"v":4.0},"r_":{"l":true,"v":5.0}}}},{"f":33,"t":2.5,"l_":{"f":33,"t":1.5,"l_":{"l":true,"v":1.0},"r_":{"l":true,"v":2.0}},"r_":{"f":33,"t":3.5,"l_":{"l":true,"v":3.0},"r_":{"f":33,"t":4.5,"l_":{"l":true,"v":4.0},"r_":{"l":true,"v":5.0}}}}],"int_forest":[{"f":34,"t":3.5,"l_":{"f":34,"t":2.5,"l_":{"f":30,"t":1.5,"l_":{"l":true,"v":1.0},"r_":{"l":true,"v":2.0}},"r_":{"l":true,"v":3.0}},"r_":{"f":34,"t":4.5,"l_":{"l":true,"v":4.0},"r_":{"l":true,"v":5.0}}},{"f":34,"t":3.5,"l_":{"f":34,"t":2.5,"l_":{"f":32,"t":2.0,"l_":{"l":true,"v":1.0},"r_":{"l":true,"v":2.0}},"r_":{"l":true,"v":3.0}},"r_":{"f":34,"t":4.5,"l_":{"l":true,"v":4.0},"r_":{"l":true,"v":5.0}}},{"f":34,"t":3.5,"l_":{"f":34,"t":2.5,"l_":{"f":34,"t":1.5,"l_":{"l":true,"v":1.0},"r_":{"l":true,"v":2.0}},"r_":{"l":true,"v":3.0}},"r_":{"f":34,"t":4.5,"l_":{"l":true,"v":4.0},"r_":{"l":true,"v":5.0}}},{"f":34,"t":3.5,"l_":{"f":34,"t":2.5,"l_":{"f":21,"t":1.5,"l_":{"l":true,"v":1.0},"r_":{"l":true,"v":2.0}},"r_":{"l":true,"v":3.0}},"r_":{"f":34,"t":4.5,"l_":{"l":true,"v":4.0},"r_":{"l":true,"v":5.0}}},{"f":34,"t":3.5,"l_":{"f":34,"t":2.5,"l_":{"f":26,"t":1.5,"l_":{"l":true,"v":1.0},"r_":{"l":true,"v":2.0}},"r_":{"l":true,"v":3.0}},"r_":{"f":34,"t":4.5,"l_":{"l":true,"v":4.0},"r_":{"l":true,"v":5.0}}}],"oq_forest":[{"f":19,"t":3.5,"l_":{"f":33,"t":2.5,"l_":{"f":29,"t":1.5,"l_":{"f":9,"t":1.5,"l_":{"l":true,"v":1.4},"r_":{"f":21,"t":1.5,"l_":{"l":true,"v":1.735},"r_":{"l":true,"v":2.028}}},"r_":{"f":23,"t":2.5,"l_":{"f":10,"t":2.5,"l_":{"f":25,"t":2.5,"l_":{"l":true,"v":1.914},"r_":{"l":true,"v":2.114}},"r_":{"l":true,"v":2.554}},"r_":{"f":22,"t":4.5,"l_":{"f":5,"t":3.5,"l_":{"f":29,"t":4.5,"l_":{"l":true,"v":2.657},"r_":{"l":true,"v":2.562}},"r_":{"l":true,"v":2.79}},"r_":{"l":true,"v":3.243}}}},"r_":{"f":27,"t":3.5,"l_":{"f":19,"t":2.5,"l_":{"f":8,"t":2.5,"l_":{"l":true,"v":2.615},"r_":{"l":true,"v":2.836}},"r_":{"f":34,"t":3.5,"l_":{"f":13,"t":2.5,"l_":{"l":true,"v":2.829},"r_":{"f":6,"t":2.5,"l_":{"l":true,"v":2.915},"r_":{"l":true,"v":2.978}}},"r_":{"f":13,"t":2.0,"l_":{"l":true,"v":2.953},"r_":{"f":0,"t":3.5,"l_":{"l":true,"v":3.152},"r_":{"l":true,"v":3.21}}}}},"r_":{"f":28,"t":2.5,"l_":{"l":true,"v":2.872},"r_":{"f":7,"t":3.5,"l_":{"f":34,"t":4.5,"l_":{"l":true,"v":3.448},"r_":{"l":true,"v":3.486}},"r_":{"l":true,"v":3.572}}}}},"r_":{"f":14,"t":3.5,"l_":{"f":9,"t":1.5,"l_":{"f":10,"t":2.5,"l_":{"l":true,"v":2.657},"r_":{"f":12,"t":1.5,"l_":{"l":true,"v":2.991},"r_":{"l":true,"v":3.095}}},"r_":{"f":23,"t":4.5,"l_":{"f":20,"t":3.5,"l_":{"f":30,"t":4.5,"l_":{"l":true,"v":2.99},"r_":{"l":true,"v":3.321}},"r_":{"f":8,"t":3.5,"l_":{"f":7,"t":2.5,"l_":{"l":true,"v":3.337},"r_":{"l":true,"v":3.479}},"r_":{"f":21,"t":3.5,"l_":{"l":true,"v":3.428},"r_":{"f":31,"t":4.5,"l_":{"l":true,"v":3.65},"r_":{"l":true,"v":3.742}}}}},"r_":{"f":16,"t":2.5,"l_":{"l":true,"v":3.779},"r_":{"l":true,"v":4.136}}}},"r_":{"f":0,"t":4.5,"l_":{"f":0,"t":3.5,"l_":{"f":9,"t":3.5,"l_":{"l":true,"v":3.557},"r_":{"l":true,"v":3.705}},"r_":{"f":17,"t":4.5,"l_":{"f":4,"t":3.0,"l_":{"l":true,"v":3.886},"r_":{"l":true,"v":4.025}},"r_":{"f":24,"t":4.5,"l_":{"l":true,"v":4.243},"r_":{"l":true,"v":4.333}}}},"r_":{"l":true,"v":4.59}}}},{"f":22,"t":2.5,"l_":{"f":22,"t":1.5,"l_":{"f":26,"t":3.5,"l_":{"f":0,"t":2.0,"l_":{"l":true,"v":1.414},"r_":{"l":true,"v":1.743}},"r_":{"f":1,"t":3.0,"l_":{"l":true,"v":2.386},"r_":{"l":true,"v":2.041}}},"r_":{"f":24,"t":3.5,"l_":{"f":1,"t":2.5,"l_":{"l":true,"v":2.271},"r_":{"l":true,"v":2.585}},"r_":{"f":20,"t":1.5,"l_":{"l":true,"v":2.6},"r_":{"f":16,"t":1.5,"l_":{"l":true,"v":3.091},"r_":{"l":true,"v":2.943}}}}},"r_":{"f":17,"t":3.5,"l_":{"f":25,"t":4.5,"l_":{"f":20,"t":3.5,"l_":{"f":28,"t":2.5,"l_":{"f":10,"t":2.5,"l_":{"l":true,"v":2.585},"r_":{"l":true,"v":2.385}},"r_":{"f":29,"t":2.5,"l_":{"l":true,"v":2.754},"r_":{"f":2,"t":3.5,"l_":{"f":10,"t":3.5,"l_":{"f":14,"t":1.5,"l_":{"l":true,"v":2.924},"r_":{"f":32,"t":3.5,"l_":{"l":true,"v":3.006},"r_":{"l":true,"v":3.086}}},"r_":{"l":true,"v":3.143}},"r_":{"l":true,"v":3.457}}}},"r_":{"f":31,"t":4.5,"l_":{"f":3,"t":3.5,"l_":{"l":true,"v":3.486},"r_":{"f":29,"t":4.5,"l_":{"l":true,"v":3.3},"r_":{"l":true,"v":3.349}}},"r_":{"l":true,"v":3.067}}},"r_":{"f":16,"t":1.5,"l_":{"f":5,"t":2.0,"l_":{"l":true,"v":2.772},"r_":{"f":18,"t":3.5,"l_":{"l":true,"v":3.143},"r_":{"l":true,"v":3.243}}},"r_":{"f":21,"t":3.5,"l_":{"f":3,"t":2.5,"l_":{"l":true,"v":3.3},"r_":{"f":9,"t":3.5,"l_":{"f":1,"t":4.5,"l_":{"l":true,"v":3.471},"r_":{"l":true,"v":3.414}},"r_":{"l":true,"v":3.572}}},"r_":{"f":0,"t":3.5,"l_":{"l":true,"v":3.986},"r_":{"l":true,"v":3.698}}}}},"r_":{"f":6,"t":3.5,"l_":{"f":28,"t":4.5,"l_":{"f":11,"t":3.5,"l_":{"f":1,"t":3.0,"l_":{"l":true,"v":3.324},"r_":{"l":true,"v":3.407}},"r_":{"l":true,"v":3.7}},"r_":{"l":true,"v":3.786}},"r_":{"f":17,"t":4.5,"l_":{"f":24,"t":4.5,"l_":{"l":true,"v":4.003},"r_":{"l":true,"v":3.843}},"r_":{"f":27,"t":3.5,"l_":{"l":true,"v":4.029},"r_":{"f":1,"t":4.5,"l_":{"f":33,"t":4.5,"l_":{"l":true,"v":4.228},"r_":{"l":true,"v":4.314}},"r_":{"l":true,"v":4.457}}}}}}},{"f":22,"t":2.5,"l_":{"f":32,"t":1.5,"l_":{"f":2,"t":1.5,"l_":{"l":true,"v":1.257},"r_":{"l":true,"v":1.709}},"r_":{"f":8,"t":1.5,"l_":{"f":27,"t":2.5,"l_":{"f":27,"t":1.5,"l_":{"f":1,"t":3.0,"l_":{"l":true,"v":2.172},"r_":{"l":true,"v":2.048}},"r_":{"l":true,"v":1.8}},"r_":{"f":18,"t":3.0,"l_":{"l":true,"v":2.39},"r_":{"l":true,"v":2.734}}},"r_":{"f":32,"t":4.5,"l_":{"f":11,"t":2.5,"l_":{"f":12,"t":1.5,"l_":{"l":true,"v":2.448},"r_":{"l":true,"v":2.609}},"r_":{"l":true,"v":2.788}},"r_":{"f":28,"t":2.5,"l_":{"l":true,"v":2.8},"r_":{"f":11,"t":2.5,"l_":{"l":true,"v":2.924},"r_":{"l":true,"v":3.171}}}}}},"r_":{"f":17,"t":3.5,"l_":{"f":3,"t":3.5,"l_":{"f":11,"t":3.5,"l_":{"f":31,"t":1.5,"l_":{"l":true,"v":2.554},"r_":{"f":10,"t":2.5,"l_":{"f":6,"t":1.5,"l_":{"l":true,"v":2.621},"r_":{"f":30,"t":3.5,"l_":{"l":true,"v":2.809},"r_":{"l":true,"v":2.972}}},"r_":{"f":30,"t":3.5,"l_":{"f":32,"t":3.5,"l_":{"l":true,"v":3.012},"r_":{"l":true,"v":3.029}},"r_":{"f":6,"t":2.5,"l_":{"f":27,"t":4.0,"l_":{"f":30,"t":4.5,"l_":{"l":true,"v":3.157},"r_":{"l":true,"v":3.08}},"r_":{"l":true,"v":3.276}},"r_":{"l":true,"v":3.5}}}}},"r_":{"f":28,"t":3.5,"l_":{"l":true,"v":3.557},"r_":{"l":true,"v":3.186}}},"r_":{"f":12,"t":2.5,"l_":{"l":true,"v":3.095},"r_":{"f":30,"t":3.5,"l_":{"l":true,"v":3.388},"r_":{"f":18,"t":2.5,"l_":{"l":true,"v":3.5},"r_":{"f":16,"t":3.5,"l_":{"l":true,"v":3.629},"r_":{"l":true,"v":3.733}}}}}},"r_":{"f":22,"t":3.5,"l_":{"f":15,"t":3.5,"l_":{"l":true,"v":3.405},"r_":{"l":true,"v":3.324}},"r_":{"f":7,"t":4.5,"l_":{"f":7,"t":3.5,"l_":{"f":5,"t":4.5,"l_":{"f":1,"t":3.5,"l_":{"l":true,"v":3.676},"r_":{"l":true,"v":3.728}},"r_":{"l":true,"v":3.804}},"r_":{"f":26,"t":3.5,"l_":{"l":true,"v":3.762},"r_":{"f":10,"t":4.5,"l_":{"l":true,"v":4.0},"r_":{"l":true,"v":4.057}}}},"r_":{"f":27,"t":3.5,"l_":{"l":true,"v":3.943},"r_":{"l":true,"v":4.533}}}}}},{"f":22,"t":2.5,"l_":{"f":26,"t":2.5,"l_":{"f":18,"t":1.5,"l_":{"l":true,"v":1.428},"r_":{"f":33,"t":1.5,"l_":{"l":true,"v":1.8},"r_":{"l":true,"v":2.171}}},"r_":{"f":33,"t":1.5,"l_":{"f":28,"t":2.0,"l_":{"l":true,"v":1.843},"r_":{"l":true,"v":2.067}},"r_":{"f":19,"t":2.5,"l_":{"f":20,"t":3.5,"l_":{"f":6,"t":1.5,"l_":{"l":true,"v":2.272},"r_":{"f":14,"t":2.5,"l_":{"f":18,"t":1.5,"l_":{"f":20,"t":2.0,"l_":{"l":true,"v":2.572},"r_":{"l":true,"v":2.505}},"r_":{"l":true,"v":2.657}},"r_":{"l":true,"v":2.779}}},"r_":{"l":true,"v":3.014}},"r_":{"f":8,"t":2.5,"l_":{"l":true,"v":2.906},"r_":{"l":true,"v":3.114}}}}},"r_":{"f":9,"t":3.5,"l_":{"f":12,"t":1.5,"l_":{"f":8,"t":2.5,"l_":{"l":true,"v":2.411},"r_":{"l":true,"v":2.971}},"r_":{"f":32,"t":4.5,"l_":{"f":10,"t":3.5,"l_":{"f":8,"t":2.5,"l_":{"l":true,"v":2.779},"r_":{"f":34,"t":3.5,"l_":{"f":6,"t":2.5,"l_":{"l":true,"v":2.924},"r_":{"l":true,"v":3.004}},"r_":{"f":23,"t":3.5,"l_":{"l":true,"v":3.11},"r_":{"l":true,"v":3.236}}}},"r_":{"f":33,"t":3.5,"l_":{"l":true,"v":3.412},"r_":{"l":true,"v":3.128}}},"r_":{"f":33,"t":2.5,"l_":{"f":23,"t":3.5,"l_":{"l":true,"v":3.152},"r_":{"l":true,"v":3.229}},"r_":{"f":1,"t":4.5,"l_":{"f":7,"t":2.5,"l_":{"l":true,"v":3.353},"r_":{"f":4,"t":2.5,"l_":{"l":true,"v":3.543},"r_":{"l":true,"v":3.457}}},"r_":{"l":true,"v":3.729}}}}},"r_":{"f":7,"t":4.5,"l_":{"f":3,"t":2.5,"l_":{"l":true,"v":3.308},"r_":{"f":12,"t":3.5,"l_":{"f":1,"t":3.5,"l_":{"f":2,"t":3.5,"l_":{"l":true,"v":3.652},"r_":{"l":true,"v":3.486}},"r_":{"f":22,"t":3.5,"l_":{"l":true,"v":3.628},"r_":{"f":6,"t":3.5,"l_":{"l":true,"v":3.732},"r_":{"l":true,"v":3.823}}}},"r_":{"f":24,"t":4.5,"l_":{"l":true,"v":4.0},"r_":{"l":true,"v":3.914}}}},"r_":{"f":0,"t":4.5,"l_":{"l":true,"v":4.086},"r_":{"l":true,"v":4.743}}}}},{"f":22,"t":2.5,"l_":{"f":5,"t":1.5,"l_":{"f":32,"t":2.0,"l_":{"f":28,"t":2.0,"l_":{"l":true,"v":1.079},"r_":{"l":true,"v":1.543}},"r_":{"f":24,"t":3.5,"l_":{"l":true,"v":1.735},"r_":{"l":true,"v":2.162}}},"r_":{"f":29,"t":3.5,"l_":{"f":9,"t":2.5,"l_":{"f":0,"t":2.5,"l_":{"l":true,"v":1.829},"r_":{"f":24,"t":3.0,"l_":{"l":true,"v":2.114},"r_":{"l":true,"v":2.272}}},"r_":{"l":true,"v":2.614}},"r_":{"f":27,"t":3.5,"l_":{"f":16,"t":1.5,"l_":{"l":true,"v":3.076},"r_":{"l":true,"v":2.914}},"r_":{"l":true,"v":2.643}}}},"r_":{"f":17,"t":3.5,"l_":{"f":13,"t":2.5,"l_":{"f":0,"t":3.5,"l_":{"f":6,"t":1.5,"l_":{"f":28,"t":3.0,"l_":{"l":true,"v":2.419},"r_":{"l":true,"v":2.671}},"r_":{"l":true,"v":2.907}},"r_":{"f":0,"t":4.5,"l_":{"l":true,"v":3.057},"r_":{"l":true,"v":3.41}}},"r_":{"f":19,"t":4.5,"l_":{"f":9,"t":3.5,"l_":{"f":29,"t":3.5,"l_":{"f":25,"t":3.5,"l_":{"l":true,"v":2.981},"r_":{"l":true,"v":3.157}},"r_":{"f":16,"t":2.5,"l_":{"f":8,"t":1.5,"l_":{"l":true,"v":3.029},"r_":{"l":true,"v":3.21}},"r_":{"f":22,"t":3.5,"l_":{"l":true,"v":3.415},"r_":{"f":27,"t":3.5,"l_":{"l":true,"v":3.555},"r_":{"l":true,"v":3.505}}}}},"r_":{"f":10,"t":3.5,"l_":{"l":true,"v":3.471},"r_":{"f":25,"t":4.5,"l_":{"l":true,"v":3.6},"r_":{"l":true,"v":3.728}}}},"r_":{"l":true,"v":4.005}}},"r_":{"f":7,"t":4.5,"l_":{"f":2,"t":3.5,"l_":{"f":22,"t":3.5,"l_":{"l":true,"v":3.41},"r_":{"f":8,"t":2.5,"l_":{"l":true,"v":3.471},"r_":{"f":7,"t":2.5,"l_":{"l":true,"v":3.8},"r_":{"l":true,"v":3.691}}}},"r_":{"f":12,"t":2.5,"l_":{"l":true,"v":3.743},"r_":{"f":17,"t":4.5,"l_":{"f":24,"t":4.5,"l_":{"l":true,"v":4.012},"r_":{"l":true,"v":3.914}},"r_":{"l":true,"v":4.157}}}},"r_":{"f":32,"t":4.5,"l_":{"l":true,"v":4.771},"r_":{"l":true,"v":4.291}}}}},{"f":21,"t":3.5,"l_":{"f":23,"t":2.5,"l_":{"f":13,"t":2.5,"l_":{"f":22,"t":1.5,"l_":{"f":12,"t":1.5,"l_":{"f":6,"t":1.5,"l_":{"l":true,"v":1.914},"r_":{"l":true,"v":1.743}},"r_":{"l":true,"v":1.457}},"r_":{"f":25,"t":3.5,"l_":{"l":true,"v":2.171},"r_":{"l":true,"v":2.314}}},"r_":{"f":10,"t":2.5,"l_":{"l":true,"v":2.929},"r_":{"l":true,"v":2.657}}},"r_":{"f":11,"t":2.5,"l_":{"f":28,"t":2.5,"l_":{"f":29,"t":2.5,"l_":{"l":true,"v":2.2},"r_":{"f":2,"t":2.5,"l_":{"l":true,"v":2.64},"r_":{"l":true,"v":2.471}}},"r_":{"f":31,"t":4.5,"l_":{"f":24,"t":3.5,"l_":{"l":true,"v":2.697},"r_":{"f":34,"t":4.0,"l_":{"f":10,"t":2.5,"l_":{"l":true,"v":2.954},"r_":{"l":true,"v":2.829}},"r_":{"l":true,"v":3.086}}},"r_":{"f":24,"t":3.5,"l_":{"l":true,"v":3.352},"r_":{"l":true,"v":3.105}}}},"r_":{"f":34,"t":3.5,"l_":{"f":5,"t":3.5,"l_":{"f":11,"t":3.5,"l_":{"f":0,"t":3.5,"l_":{"l":true,"v":2.939},"r_":{"l":true,"v":3.048}},"r_":{"l":true,"v":2.786}},"r_":{"l":true,"v":3.3}},"r_":{"f":8,"t":3.5,"l_":{"f":5,"t":3.5,"l_":{"l":true,"v":3.107},"r_":{"l":true,"v":3.229}},"r_":{"l":true,"v":3.448}},"r_":{"f":9,"t":3.5,"l_":{"l":true,"v":3.486},"r_":{"l":true,"v":3.628}}}}},"r_":{"f":13,"t":3.5,"l_":{"f":3,"t":2.5,"l_":{"f":28,"t":3.0,"l_":{"l":true,"v":3.286},"r_":{"l":true,"v":3.058}},"r_":{"f":25,"t":4.5,"l_":{"f":2,"t":3.5,"l_":{"f":4,"t":2.5,"l_":{"l":true,"v":3.543},"r_":{"l":true,"v":3.305}},"r_":{"l":true,"v":3.686}},"r_":{"f":26,"t":4.5,"l_":{"l":true,"v":3.724},"r_":{"l":true,"v":3.817}}}},"r_":{"f":0,"t":4.5,"l_":{"f":1,"t":3.5,"l_":{"f":13,"t":4.5,"l_":{"l":true,"v":3.686},"r_":{"l":true,"v":3.872}},"r_":{"f":7,"t":4.5,"l_":{"f":4,"t":3.0,"l_":{"l":true,"v":3.876},"r_":{"l":true,"v":4.016}},"r_":{"l":true,"v":4.257}}},"r_":{"l":true,"v":4.65}}}},{"f":15,"t":3.5,"l_":{"f":23,"t":2.5,"l_":{"f":11,"t":1.5,"l_":{"f":31,"t":3.0,"l_":{"f":7,"t":2.5,"l_":{"l":true,"v":1.8},"r_":{"l":true,"v":1.657}},"r_":{"f":1,"t":3.0,"l_":{"l":true,"v":2.143},"r_":{"l":true,"v":1.99}}},"r_":{"f":34,"t":3.5,"l_":{"l":true,"v":2.465},"r_":{"f":9,"t":1.5,"l_":{"l":true,"v":2.628},"r_":{"f":30,"t":4.5,"l_":{"l":true,"v":3.029},"r_":{"l":true,"v":2.886}}}}},"r_":{"f":8,"t":3.5,"l_":{"f":13,"t":1.5,"l_":{"f":4,"t":1.5,"l_":{"f":33,"t":2.5,"l_":{"l":true,"v":2.629},"r_":{"l":true,"v":2.857}},"r_":{"l":true,"v":2.243}},"r_":{"f":31,"t":4.5,"l_":{"f":21,"t":2.5,"l_":{"l":true,"v":2.7},"r_":{"f":32,"t":3.5,"l_":{"f":29,"t":2.5,"l_":{"l":true,"v":2.772},"r_":{"l":true,"v":2.989}},"r_":{"f":14,"t":2.5,"l_":{"l":true,"v":2.971},"r_":{"l":true,"v":3.135}}}},"r_":{"f":16,"t":2.5,"l_":{"f":27,"t":2.5,"l_":{"l":true,"v":2.843},"r_":{"f":17,"t":1.5,"l_":{"f":1,"t":3.5,"l_":{"l":true,"v":3.046},"r_":{"l":true,"v":3.086}},"r_":{"l":true,"v":3.2}}},"r_":{"f":9,"t":3.5,"l_":{"f":22,"t":3.5,"l_":{"l":true,"v":3.45},"r_":{"l":true,"v":3.586}},"r_":{"l":true,"v":3.286}}},"r_":{"f":21,"t":3.5,"l_":{"f":11,"t":2.5,"l_":{"f":21,"t":2.5,"l_":{"l":true,"v":3.285},"r_":{"l":true,"v":3.057}},"r_":{"f":27,"t":3.5,"l_":{"f":4,"t":2.5,"l_":{"l":true,"v":3.209},"r_":{"l":true,"v":3.463}},"r_":{"f":9,"t":3.5,"l_":{"f":22,"t":3.5,"l_":{"l":true,"v":3.505},"r_":{"l":true,"v":3.619}}}}}}}}},"r_":{"l":true,"v":3.743}},"r_":{"f":11,"t":3.5,"l_":{"f":3,"t":2.5,"l_":{"l":true,"v":3.072},"r_":{"f":1,"t":2.5,"l_":{"l":true,"v":3.428},"r_":{"l":true,"v":3.743}}},"r_":{"f":21,"t":4.5,"l_":{"f":17,"t":4.5,"l_":{"f":7,"t":3.5,"l_":{"l":true,"v":3.714},"r_":{"f":24,"t":4.5,"l_":{"l":true,"v":4.002},"r_":{"l":true,"v":3.914}}},"r_":{"l":true,"v":4.25}},"r_":{"f":14,"t":4.5,"l_":{"l":true,"v":4.36},"r_":{"l":true,"v":4.857}}}}},{"f":22,"t":2.5,"l_":{"f":29,"t":1.5,"l_":{"f":0,"t":1.5,"l_":{"l":true,"v":1.394},"r_":{"f":5,"t":1.5,"l_":{"l":true,"v":1.668},"r_":{"l":true,"v":1.785}}},"r_":{"f":3,"t":2.5,"l_":{"f":25,"t":1.5,"l_":{"l":true,"v":1.857},"r_":{"f":27,"t":3.5,"l_":{"f":26,"t":2.5,"l_":{"l":true,"v":2.171},"r_":{"l":true,"v":2.333}},"r_":{"l":true,"v":2.543}}},"r_":{"f":32,"t":4.5,"l_":{"f":29,"t":2.5,"l_":{"l":true,"v":2.583},"r_":{"l":true,"v":2.648}},"r_":{"f":10,"t":2.5,"l_":{"f":5,"t":2.5,"l_":{"l":true,"v":2.924},"r_":{"l":true,"v":2.819}},"r_":{"l":true,"v":3.171}}}}},"r_":{"f":15,"t":3.5,"l_":{"f":28,"t":3.5,"l_":{"f":30,"t":4.5,"l_":{"f":11,"t":2.5,"l_":{"f":32,"t":3.0,"l_":{"l":true,"v":2.39},"r_":{"l":true,"v":2.65}},"r_":{"f":12,"t":2.5,"l_":{"l":true,"v":2.874},"r_":{"l":true,"v":3.004}}},"r_":{"f":0,"t":1.5,"l_":{"l":true,"v":3.229},"r_":{"l":true,"v":3.524}}},"r_":{"f":16,"t":2.5,"l_":{"f":17,"t":3.5,"l_":{"f":2,"t":2.5,"l_":{"f":19,"t":3.5,"l_":{"l":true,"v":2.848},"r_":{"f":3,"t":2.5,"l_":{"l":true,"v":3.105},"r_":{"l":true,"v":3.0}}},"r_":{"f":17,"t":1.5,"l_":{"l":true,"v":3.057},"r_":{"f":18,"t":3.5,"l_":{"l":true,"v":3.186},"r_":{"l":true,"v":3.295}}}},"r_":{"l":true,"v":3.615}},"r_":{"f":20,"t":4.5,"l_":{"f":1,"t":2.5,"l_":{"l":true,"v":3.181},"r_":{"f":9,"t":3.5,"l_":{"f":32,"t":4.5,"l_":{"l":true,"v":3.424},"r_":{"l":true,"v":3.471}},"r_":{"f":22,"t":3.5,"l_":{"l":true,"v":3.643},"r_":{"l":true,"v":3.7}}}},"r_":{"l":true,"v":3.914}}}},"r_":{"f":2,"t":4.5,"l_":{"f":6,"t":2.5,"l_":{"f":33,"t":3.5,"l_":{"l":true,"v":3.343},"r_":{"l":true,"v":3.629}},"r_":{"f":19,"t":4.5,"l_":{"f":28,"t":3.5,"l_":{"l":true,"v":3.693},"r_":{"f":17,"t":4.5,"l_":{"f":4,"t":3.5,"l_":{"f":27,"t":3.5,"l_":{"l":true,"v":3.991},"r_":{"l":true,"v":3.857}},"r_":{"l":true,"v":4.0}},"r_":{"l":true,"v":4.209}}},"r_":{"l":true,"v":4.371}}},"r_":{"l":true,"v":4.61}}}},{"f":22,"t":2.5,"l_":{"f":31,"t":2.5,"l_":{"f":3,"t":1.5,"l_":{"l":true,"v":1.276},"r_":{"f":23,"t":2.5,"l_":{"f":5,"t":1.5,"l_":{"l":true,"v":1.638},"r_":{"l":true,"v":1.731}},"r_":{"l":true,"v":2.185}}},"r_":{"f":33,"t":2.5,"l_":{"f":27,"t":3.5,"l_":{"f":22,"t":1.5,"l_":{"f":5,"t":2.0,"l_":{"l":true,"v":1.885},"r_":{"l":true,"v":2.058}},"r_":{"f":2,"t":1.5,"l_":{"l":true,"v":2.266},"r_":{"l":true,"v":2.3}}},"r_":{"l":true,"v":2.64}},"r_":{"f":11,"t":2.5,"l_":{"l":true,"v":2.48},"r_":{"f":30,"t":3.5,"l_":{"l":true,"v":2.676},"r_":{"f":15,"t":1.5,"l_":{"l":true,"v":2.874},"r_":{"l":true,"v":3.085}}}}}},"r_":{"f":14,"t":3.5,"l_":{"f":6,"t":1.5,"l_":{"f":5,"t":2.5,"l_":{"l":true,"v":2.531},"r_":{"f":28,"t":2.5,"l_":{"l":true,"v":3.258},"r_":{"f":32,"t":4.5,"l_":{"l":true,"v":2.857},"r_":{"l":true,"v":3.0}}}},"r_":{"f":24,"t":3.5,"l_":{"f":34,"t":3.5,"l_":{"f":14,"t":2.5,"l_":{"l":true,"v":2.829},"r_":{"l":true,"v":3.004}},"r_":{"l":true,"v":3.2}},"r_":{"f":20,"t":4.5,"l_":{"f":9,"t":2.5,"l_":{"f":1,"t":3.0,"l_":{"l":true,"v":3.229},"r_":{"l":true,"v":3.019}},"r_":{"f":21,"t":3.5,"l_":{"f":31,"t":3.5,"l_":{"l":true,"v":3.136},"r_":{"f":16,"t":2.5,"l_":{"f":13,"t":2.5,"l_":{"l":true,"v":3.366},"r_":{"l":true,"v":3.143}},"r_":{"f":23,"t":3.5,"l_":{"l":true,"v":3.537},"r_":{"l":true,"v":3.445}}}},"r_":{"f":3,"t":2.5,"l_":{"l":true,"v":3.371},"r_":{"f":33,"t":4.5,"l_":{"f":6,"t":3.0,"l_":{"l":true,"v":3.657},"r_":{"l":true,"v":3.557}},"r_":{"l":true,"v":3.819}}}}},"r_":{"l":true,"v":3.894}}}},"r_":{"f":13,"t":3.5,"l_":{"f":15,"t":3.5,"l_":{"l":true,"v":3.724},"r_":{"l":true,"v":3.443}},"r_":{"f":26,"t":4.5,"l_":{"f":17,"t":4.5,"l_":{"l":true,"v":3.981},"r_":{"l":true,"v":4.223}},"r_":{"l":true,"v":4.464}}}}},{"f":22,"t":2.5,"l_":{"f":29,"t":1.5,"l_":{"f":1,"t":1.5,"l_":{"l":true,"v":1.171},"r_":{"f":31,"t":1.5,"l_":{"f":10,"t":1.5,"l_":{"l":true,"v":1.685},"r_":{"l":true,"v":1.771}},"r_":{"l":true,"v":2.043}}},"r_":{"f":3,"t":2.5,"l_":{"f":27,"t":2.5,"l_":{"f":23,"t":1.5,"l_":{"l":true,"v":1.926},"r_":{"l":true,"v":2.428}},"r_":{"f":28,"t":3.5,"l_":{"l":true,"v":2.433},"r_":{"l":true,"v":2.715}}},"r_":{"f":24,"t":3.5,"l_":{"f":34,"t":4.5,"l_":{"f":2,"t":2.5,"l_":{"l":true,"v":2.571},"r_":{"l":true,"v":2.686}},"r_":{"l":true,"v":2.829}},"r_":{"f":6,"t":2.5,"l_":{"l":true,"v":2.929},"r_":{"l":true,"v":3.086}}}}},"r_":{"f":14,"t":3.5,"l_":{"f":3,"t":3.5,"l_":{"f":32,"t":2.5,"l_":{"l":true,"v":2.381},"r_":{"f":14,"t":2.5,"l_":{"f":22,"t":3.5,"l_":{"f":8,"t":2.5,"l_":{"l":true,"v":2.771},"r_":{"l":true,"v":2.966}},"r_":{"f":13,"t":2.5,"l_":{"l":true,"v":3.265},"r_":{"f":34,"t":3.5,"l_":{"l":true,"v":3.029},"r_":{"l":true,"v":3.133}}}},"r_":{"f":31,"t":3.5,"l_":{"l":true,"v":3.023},"r_":{"f":3,"t":2.5,"l_":{"f":32,"t":4.5,"l_":{"l":true,"v":3.362},"r_":{"l":true,"v":3.215}},"r_":{"f":12,"t":2.5,"l_":{"l":true,"v":3.742},"r_":{"f":4,"t":2.5,"l_":{"l":true,"v":3.533},"r_":{"l":true,"v":3.429}}}}}}},"r_":{"f":22,"t":4.5,"l_":{"f":14,"t":1.5,"l_":{"l":true,"v":3.215},"r_":{"f":1,"t":2.5,"l_":{"l":true,"v":3.295},"r_":{"f":21,"t":3.5,"l_":{"f":9,"t":3.5,"l_":{"f":14,"t":2.5,"l_":{"l":true,"v":3.486},"r_":{"l":true,"v":3.343}},"r_":{"l":true,"v":3.586}},"r_":{"f":16,"t":3.5,"l_":{"l":true,"v":3.645},"r_":{"l":true,"v":3.7}}}}},"r_":{"l":true,"v":4.143}}},"r_":{"f":13,"t":3.5,"l_":{"f":21,"t":3.5,"l_":{"l":true,"v":3.372},"r_":{"l":true,"v":3.643}},"r_":{"f":34,"t":4.5,"l_":{"f":24,"t":4.5,"l_":{"l":true,"v":4.026},"r_":{"l":true,"v":3.914}},"r_":{"f":0,"t":4.5,"l_":{"f":16,"t":4.0,"l_":{"l":true,"v":4.268},"r_":{"l":true,"v":4.324}},"r_":{"l":true,"v":4.478}}}}}},{"f":22,"t":2.5,"l_":{"f":22,"t":2.5,"l_":{"f":30,"t":2.5,"l_":{"f":12,"t":1.5,"l_":{"f":0,"t":2.5,"l_":{"l":true,"v":1.814},"r_":{"l":true,"v":1.714}},"r_":{"l":true,"v":1.457}},"r_":{"f":27,"t":2.0,"l_":{"f":3,"t":1.5,"l_":{"l":true,"v":2.086},"r_":{"l":true,"v":2.01}},"r_":{"f":29,"t":4.0,"l_":{"l":true,"v":2.32},"r_":{"f":11,"t":1.5,"l_":{"l":true,"v":2.629},"r_":{"l":true,"v":2.786}}}}},"r_":{"f":26,"t":3.5,"l_":{"f":29,"t":2.5,"l_":{"l":true,"v":2.514},"r_":{"f":16,"t":1.5,"l_":{"l":true,"v":2.8},"r_":{"l":true,"v":2.705}}},"r_":{"f":1,"t":3.5,"l_":{"l":true,"v":2.906},"r_":{"l":true,"v":3.133}}}},"r_":{"f":11,"t":3.5,"l_":{"f":2,"t":3.5,"l_":{"f":17,"t":3.5,"l_":{"f":1,"t":3.5,"l_":{"f":27,"t":2.5,"l_":{"l":true,"v":2.495},"r_":{"f":10,"t":2.5,"l_":{"l":true,"v":2.79},"r_":{"f":18,"t":3.5,"l_":{"l":true,"v":2.953},"r_":{"l":true,"v":3.043}}}},"r_":{"f":26,"t":4.5,"l_":{"f":28,"t":2.5,"l_":{"l":true,"v":2.9},"r_":{"f":18,"t":2.5,"l_":{"l":true,"v":2.962},"r_":{"l":true,"v":3.143}}},"r_":{"f":16,"t":2.5,"l_":{"l":true,"v":3.162},"r_":{"l":true,"v":3.381}}}},"r_":{"f":13,"t":2.5,"l_":{"l":true,"v":3.686},"r_":{"l":true,"v":3.324}}},"r_":{"f":21,"t":3.5,"l_":{"f":32,"t":4.5,"l_":{"l":true,"v":3.564},"r_":{"l":true,"v":3.443}},"r_":{"f":30,"t":4.5,"l_":{"l":true,"v":3.657},"r_":{"l":true,"v":3.9}}}},"r_":{"f":0,"t":4.5,"l_":{"f":21,"t":3.5,"l_":{"f":17,"t":2.5,"l_":{"l":true,"v":3.043},"r_":{"f":34,"t":4.5,"l_":{"l":true,"v":3.386},"r_":{"l":true,"v":3.543}}},"r_":{"f":6,"t":3.5,"l_":{"f":11,"t":4.5,"l_":{"f":17,"t":3.5,"l_":{"l":true,"v":3.657},"r_":{"l":true,"v":3.705}},"r_":{"l":true,"v":3.785}},"r_":{"f":19,"t":4.5,"l_":{"f":23,"t":4.5,"l_":{"l":true,"v":3.967},"r_":{"l":true,"v":4.057}},"r_":{"f":27,"t":3.5,"l_":{"l":true,"v":4.2},"r_":{"l":true,"v":4.343}}}}},"r_":{"f":7,"t":4.0,"l_":{"l":true,"v":4.393},"r_":{"l":true,"v":4.743}}}}},{"f":22,"t":2.5,"l_":{"f":10,"t":1.5,"l_":{"f":32,"t":2.0,"l_":{"l":true,"v":1.635},"r_":{"f":29,"t":4.0,"l_":{"l":true,"v":2.276},"r_":{"l":true,"v":2.017}}},"r_":{"f":30,"t":1.5,"l_":{"l":true,"v":1.757},"r_":{"f":3,"t":2.5,"l_":{"f":24,"t":2.5,"l_":{"l":true,"v":2.126},"r_":{"f":2,"t":2.5,"l_":{"f":11,"t":1.5,"l_":{"l":true,"v":2.629},"r_":{"l":true,"v":2.686}},"r_":{"l":true,"v":2.534}}},"r_":{"f":30,"t":3.5,"l_":{"f":15,"t":2.5,"l_":{"l":true,"v":2.531},"r_":{"l":true,"v":2.671}},"r_":{"f":10,"t":2.5,"l_":{"f":21,"t":2.5,"l_":{"l":true,"v":2.8},"r_":{"l":true,"v":2.935}},"r_":{"l":true,"v":3.143}}}}}},"r_":{"f":14,"t":3.5,"l_":{"f":3,"t":3.5,"l_":{"f":17,"t":3.5,"l_":{"f":31,"t":1.5,"l_":{"l":true,"v":2.524},"r_":{"f":13,"t":2.5,"l_":{"f":19,"t":2.5,"l_":{"l":true,"v":2.638},"r_":{"f":23,"t":4.5,"l_":{"l":true,"v":2.853},"r_":{"l":true,"v":3.038}}},"r_":{"f":26,"t":3.5,"l_":{"f":6,"t":2.5,"l_":{"l":true,"v":2.986},"r_":{"l":true,"v":2.988}},"r_":{"f":34,"t":3.5,"l_":{"l":true,"v":3.386},"r_":{"f":20,"t":2.5,"l_":{"l":true,"v":3.076},"r_":{"f":29,"t":3.5,"l_":{"l":true,"v":3.143},"r_":{"l":true,"v":3.188}}}}}}},"r_":{"f":6,"t":3.0,"l_":{"l":true,"v":3.324},"r_":{"l":true,"v":3.757}}},"r_":{"f":12,"t":2.5,"l_":{"f":14,"t":1.5,"l_":{"l":true,"v":3.014},"r_":{"f":34,"t":4.5,"l_":{"f":16,"t":1.5,"l_":{"l":true,"v":3.214},"r_":{"l":true,"v":3.337}},"r_":{"l":true,"v":3.486}}},"r_":{"f":23,"t":4.5,"l_":{"f":0,"t":3.5,"l_":{"l":true,"v":3.422},"r_":{"f":27,"t":3.5,"l_":{"l":true,"v":3.581},"r_":{"l":true,"v":3.681}}},"r_":{"l":true,"v":4.067}}}},"r_":{"f":5,"t":4.5,"l_":{"f":13,"t":3.5,"l_":{"l":true,"v":3.536},"r_":{"f":31,"t":4.5,"l_":{"f":4,"t":3.5,"l_":{"f":24,"t":4.5,"l_":{"l":true,"v":3.757},"r_":{"l":true,"v":3.914}},"r_":{"l":true,"v":4.0}},"r_":{"l":true,"v":4.238}}},"r_":{"f":14,"t":4.5,"l_":{"l":true,"v":4.322},"r_":{"l":true,"v":4.857}}}}},{"f":22,"t":2.5,"l_":{"f":5,"t":1.5,"l_":{"f":33,"t":3.5,"l_":{"f":32,"t":4.5,"l_":{"f":27,"t":2.5,"l_":{"l":true,"v":1.8},"r_":{"l":true,"v":1.664}},"r_":{"l":true,"v":2.04}},"r_":{"l":true,"v":2.557}},"r_":{"f":10,"t":1.5,"l_":{"f":33,"t":1.5,"l_":{"l":true,"v":1.757},"r_":{"l":true,"v":2.043}},"r_":{"f":8,"t":2.5,"l_":{"f":24,"t":2.5,"l_":{"l":true,"v":2.1},"r_":{"f":20,"t":1.5,"l_":{"l":true,"v":2.639},"r_":{"l":true,"v":2.532}}},"r_":{"f":31,"t":3.5,"l_":{"l":true,"v":2.686},"r_":{"f":10,"t":2.5,"l_":{"f":28,"t":2.5,"l_":{"l":true,"v":2.893},"r_":{"l":true,"v":3.043}},"r_":{"f":33,"t":3.5,"l_":{"f":8,"t":3.5,"l_":{"f":30,"t":3.5,"l_":{"f":31,"t":2.0,"l_":{"l":true,"v":2.524},"r_":{"f":13,"t":2.5,"l_":{"l":true,"v":2.819},"r_":{"l":true,"v":3.007}}},"r_":{"f":14,"t":2.5,"l_":{"f":19,"t":2.5,"l_":{"l":true,"v":2.676},"r_":{"f":20,"t":3.5,"l_":{"f":18,"t":3.0,"l_":{"l":true,"v":2.943},"r_":{"l":true,"v":3.0}},"r_":{"f":33,"t":1.5,"l_":{"l":true,"v":3.071},"r_":{"l":true,"v":3.157}}}},"r_":{"f":22,"t":3.5,"l_":{"f":27,"t":3.5,"l_":{"f":18,"t":3.5,"l_":{"l":true,"v":3.166},"r_":{"l":true,"v":3.243}},"r_":{"l":true,"v":3.443}},"r_":{"l":true,"v":3.543}}}}}},"r_":{"f":30,"t":3.5,"l_":{"l":true,"v":3.109},"r_":{"f":21,"t":3.5,"l_":{"f":4,"t":2.5,"l_":{"l":true,"v":3.329},"r_":{"f":32,"t":3.5,"l_":{"l":true,"v":3.486},"r_":{"l":true,"v":3.638}}},"r_":{"f":11,"t":4.5,"l_":{"l":true,"v":3.671},"r_":{"l":true,"v":3.819}}}}}}}}},"r_":{"f":15,"t":3.5,"l_":{"f":3,"t":3.5,"l_":{"l":true,"v":3.071},"r_":{"f":32,"t":4.5,"l_":{"l":true,"v":3.7},"r_":{"l":true,"v":3.479}}},"r_":{"f":19,"t":4.5,"l_":{"f":16,"t":3.5,"l_":{"f":9,"t":3.5,"l_":{"l":true,"v":3.628},"r_":{"l":true,"v":3.743}},"r_":{"f":30,"t":3.5,"l_":{"l":true,"v":3.9},"r_":{"l":true,"v":4.034}}},"r_":{"f":4,"t":4.5,"l_":{"l":true,"v":4.271},"r_":{"l":true,"v":4.6}}}}},{"f":22,"t":3.5,"l_":{"f":29,"t":1.5,"l_":{"f":2,"t":2.5,"l_":{"f":1,"t":1.5,"l_":{"l":true,"v":1.414},"r_":{"f":33,"t":1.5,"l_":{"l":true,"v":1.691},"r_":{"l":true,"v":1.819}}},"r_":{"l":true,"v":2.4}},"r_":{"f":22,"t":2.5,"l_":{"f":0,"t":3.5,"l_":{"f":5,"t":1.5,"l_":{"l":true,"v":2.057},"r_":{"f":9,"t":2.5,"l_":{"f":2,"t":1.5,"l_":{"l":true,"v":2.242},"r_":{"l":true,"v":2.457}},"r_":{"l":true,"v":2.643}}},"r_":{"f":21,"t":2.5,"l_":{"f":11,"t":1.5,"l_":{"l":true,"v":2.629},"r_":{"l":true,"v":2.757}},"r_":{"l":true,"v":3.052}}},"r_":{"f":14,"t":2.5,"l_":{"f":31,"t":4.5,"l_":{"f":6,"t":1.5,"l_":{"l":true,"v":2.6},"r_":{"l":true,"v":2.867}},"r_":{"f":33,"t":3.5,"l_":{"f":18,"t":4.0,"l_":{"l":true,"v":3.043},"r_":{"l":true,"v":2.972}},"r_":{"l":true,"v":3.429}}},"r_":{"f":26,"t":3.5,"l_":{"l":true,"v":3.052},"r_":{"f":3,"t":3.5,"l_":{"f":6,"t":2.5,"l_":{"f":28,"t":3.0,"l_":{"l":true,"v":3.229},"r_":{"l":true,"v":3.171}},"r_":{"l":true,"v":3.429}},"r_":{"f":9,"t":3.5,"l_":{"l":true,"v":3.443},"r_":{"l":true,"v":3.571}}}}}}},"r_":{"f":17,"t":3.5,"l_":{"f":8,"t":2.5,"l_":{"f":1,"t":3.0,"l_":{"l":true,"v":3.242},"r_":{"l":true,"v":2.96}},"r_":{"f":11,"t":4.5,"l_":{"f":4,"t":1.5,"l_":{"l":true,"v":3.171},"r_":{"f":21,"t":3.5,"l_":{"f":2,"t":3.5,"l_":{"l":true,"v":3.336},"r_":{"l":true,"v":3.469}},"r_":{"f":0,"t":3.5,"l_":{"l":true,"v":3.539},"r_":{"l":true,"v":3.686}}}},"r_":{"l":true,"v":4.071}}},"r_":{"f":8,"t":4.5,"l_":{"f":4,"t":2.5,"l_":{"f":16,"t":2.5,"l_":{"l":true,"v":3.814},"r_":{"l":true,"v":3.667}},"r_":{"f":34,"t":4.5,"l_":{"l":true,"v":3.998},"r_":{"l":true,"v":4.176}}},"r_":{"f":6,"t":4.5,"l_":{"l":true,"v":4.343},"r_":{"l":true,"v":4.72}}}}},{"f":19,"t":2.5,"l_":{"f":31,"t":2.5,"l_":{"f":13,"t":1.5,"l_":{"f":1,"t":1.5,"l_":{"l":true,"v":1.381},"r_":{"l":true,"v":1.685}},"r_":{"l":true,"v":2.2}},"r_":{"f":8,"t":1.5,"l_":{"f":17,"t":1.5,"l_":{"l":true,"v":2.014},"r_":{"l":true,"v":2.19}},"r_":{"f":2,"t":1.5,"l_":{"l":true,"v":2.1},"r_":{"f":11,"t":4.0,"l_":{"f":12,"t":1.5,"l_":{"f":20,"t":2.0,"l_":{"l":true,"v":2.629},"r_":{"l":true,"v":2.543}},"r_":{"f":28,"t":3.5,"l_":{"l":true,"v":2.686},"r_":{"l":true,"v":2.895}}},"r_":{"l":true,"v":3.143}}}}},"r_":{"f":11,"t":3.5,"l_":{"f":24,"t":3.5,"l_":{"f":20,"t":2.5,"l_":{"f":26,"t":3.5,"l_":{"l":true,"v":2.371},"r_":{"l":true,"v":2.724}},"r_":{"f":4,"t":2.0,"l_":{"l":true,"v":3.314},"r_":{"f":18,"t":3.5,"l_":{"l":true,"v":2.956},"r_":{"l":true,"v":3.029}}}},"r_":{"f":14,"t":2.5,"l_":{"f":12,"t":1.5,"l_":{"f":23,"t":3.5,"l_":{"l":true,"v":2.671},"r_":{"f":27,"t":3.5,"l_":{"l":true,"v":3.043},"r_":{"l":true,"v":2.943}}},"r_":{"f":9,"t":3.5,"l_":{"f":23,"t":3.5,"l_":{"f":23,"t":2.5,"l_":{"l":true,"v":3.019},"r_":{"l":true,"v":3.079}},"r_":{"f":10,"t":2.5,"l_":{"l":true,"v":3.2},"r_":{"l":true,"v":3.157}}},"r_":{"l":true,"v":3.286}}},"r_":{"f":6,"t":2.5,"l_":{"l":true,"v":3.28},"r_":{"f":31,"t":3.5,"l_":{"l":true,"v":3.364},"r_":{"f":9,"t":3.5,"l_":{"f":28,"t":3.5,"l_":{"l":true,"v":3.56},"r_":{"l":true,"v":3.452}},"r_":{"l":true,"v":3.614}}}}}},"r_":{"f":2,"t":1.5,"l_":{"l":true,"v":2.981},"r_":{"f":16,"t":4.5,"l_":{"f":12,"t":3.5,"l_":{"f":20,"t":3.5,"l_":{"l":true,"v":3.529},"r_":{"f":20,"t":4.5,"l_":{"f":16,"t":3.5,"l_":{"l":true,"v":3.615},"r_":{"l":true,"v":3.705}},"r_":{"l":true,"v":3.748}}},"r_":{"f":5,"t":3.5,"l_":{"l":true,"v":3.781},"r_":{"f":29,"t":4.5,"l_":{"l":true,"v":4.0},"r_":{"l":true,"v":4.105}}}},"r_":{"f":33,"t":4.5,"l_":{"l":true,"v":4.743},"r_":{"l":true,"v":4.0}}}}}},{"f":22,"t":2.5,"l_":{"f":31,"t":1.5,"l_":{"l":true,"v":1.276},"r_":{"f":13,"t":1.5,"l_":{"f":28,"t":2.0,"l_":{"l":true,"v":1.871},"r_":{"f":24,"t":4.5,"l_":{"l":true,"v":2.193},"r_":{"l":true,"v":2.357}}},"r_":{"f":20,"t":2.5,"l_":{"f":0,"t":2.5,"l_":{"l":true,"v":2.342},"r_":{"l":true,"v":2.643}},"r_":{"l":true,"v":2.886}}}},"r_":{"f":13,"t":3.5,"l_":{"f":8,"t":3.5,"l_":{"f":13,"t":1.5,"l_":{"l":true,"v":2.595},"r_":{"f":32,"t":3.5,"l_":{"f":4,"t":2.5,"l_":{"l":true,"v":2.775},"r_":{"f":0,"t":3.5,"l_":{"l":true,"v":2.957},"r_":{"l":true,"v":3.058}}},"r_":{"f":11,"t":3.5,"l_":{"f":16,"t":2.5,"l_":{"f":20,"t":3.5,"l_":{"l":true,"v":3.014},"r_":{"f":17,"t":1.5,"l_":{"l":true,"v":3.064},"r_":{"l":true,"v":3.2}}},"r_":{"f":29,"t":3.5,"l_":{"l":true,"v":3.067},"r_":{"f":7,"t":2.5,"l_":{"l":true,"v":3.258},"r_":{"f":9,"t":3.5,"l_":{"l":true,"v":3.495},"r_":{"l":true,"v":3.39}}}}},"r_":{"f":5,"t":3.5,"l_":{"l":true,"v":3.643},"r_":{"l":true,"v":3.36}}}}},"r_":{"f":21,"t":3.5,"l_":{"f":6,"t":3.5,"l_":{"f":6,"t":2.5,"l_":{"f":25,"t":3.5,"l_":{"l":true,"v":3.343},"r_":{"l":true,"v":3.295}},"r_":{"f":12,"t":2.5,"l_":{"l":true,"v":3.422},"r_":{"l":true,"v":3.448}}},"r_":{"l":true,"v":3.581}},"r_":{"f":18,"t":3.5,"l_":{"l":true,"v":3.371},"r_":{"f":17,"t":3.5,"l_":{"l":true,"v":3.726},"r_":{"l":true,"v":3.857}}}}},"r_":{"f":1,"t":4.5,"l_":{"f":6,"t":2.5,"l_":{"l":true,"v":3.0},"r_":{"f":31,"t":4.5,"l_":{"f":1,"t":3.5,"l_":{"l":true,"v":3.669},"r_":{"f":4,"t":3.5,"l_":{"l":true,"v":3.886},"r_":{"l":true,"v":4.009}}},"r_":{"f":27,"t":3.5,"l_":{"l":true,"v":4.129},"r_":{"l":true,"v":4.314}}}},"r_":{"f":20,"t":4.5,"l_":{"l":true,"v":4.467},"r_":{"l":true,"v":4.876}}}}},{"f":22,"t":3.5,"l_":{"f":22,"t":1.5,"l_":{"f":29,"t":4.5,"l_":{"f":10,"t":1.5,"l_":{"l":true,"v":1.543},"r_":{"f":25,"t":4.0,"l_":{"l":true,"v":1.771},"r_":{"l":true,"v":1.953}}},"r_":{"l":true,"v":2.843}},"r_":{"f":5,"t":3.5,"l_":{"f":23,"t":2.5,"l_":{"f":2,"t":1.5,"l_":{"l":true,"v":2.219},"r_":{"l":true,"v":2.49}},"r_":{"f":28,"t":2.5,"l_":{"l":true,"v":2.428},"r_":{"f":6,"t":1.5,"l_":{"f":29,"t":2.5,"l_":{"l":true,"v":2.728},"r_":{"l":true,"v":2.927}},"r_":{"f":11,"t":3.5,"l_":{"f":16,"t":2.5,"l_":{"l":true,"v":3.029},"r_":{"l":true,"v":2.962}},"r_":{"l":true,"v":3.133}}}}},"r_":{"f":17,"t":2.5,"l_":{"f":8,"t":2.5,"l_":{"l":true,"v":2.705},"r_":{"f":24,"t":4.5,"l_":{"l":true,"v":2.897},"r_":{"l":true,"v":3.057}}},"r_":{"f":9,"t":3.5,"l_":{"f":6,"t":2.5,"l_":{"f":19,"t":3.5,"l_":{"l":true,"v":3.165},"r_":{"l":true,"v":3.3}},"r_":{"f":20,"t":3.5,"l_":{"l":true,"v":3.44},"r_":{"l":true,"v":3.337}}},"r_":{"f":4,"t":2.5,"l_":{"l":true,"v":3.305},"r_":{"f":20,"t":3.5,"l_":{"l":true,"v":3.557},"r_":{"l":true,"v":3.676}}}}}}},"r_":{"f":17,"t":3.5,"l_":{"f":21,"t":4.5,"l_":{"f":34,"t":3.5,"l_":{"f":8,"t":3.5,"l_":{"l":true,"v":2.836},"r_":{"l":true,"v":3.171}},"r_":{"f":7,"t":2.5,"l_":{"f":16,"t":2.5,"l_":{"f":0,"t":3.5,"l_":{"l":true,"v":3.267},"r_":{"l":true,"v":3.143}},"r_":{"l":true,"v":3.417}},"r_":{"f":21,"t":3.5,"l_":{"l":true,"v":3.436},"r_":{"f":8,"t":3.5,"l_":{"l":true,"v":3.557},"r_":{"l":true,"v":3.714}}}}},"r_":{"l":true,"v":3.943}},"r_":{"f":0,"t":4.5,"l_":{"f":12,"t":3.5,"l_":{"f":30,"t":4.5,"l_":{"f":31,"t":3.5,"l_":{"l":true,"v":3.581},"r_":{"l":true,"v":3.729}},"r_":{"f":33,"t":2.5,"l_":{"l":true,"v":3.752},"r_":{"l":true,"v":3.962}}},"r_":{"f":26,"t":3.5,"l_":{"l":true,"v":3.762},"r_":{"f":32,"t":4.5,"l_":{"l":true,"v":4.0},"r_":{"f":24,"t":4.5,"l_":{"l":true,"v":4.2},"r_":{"l":true,"v":4.333}}}}},"r_":{"l":true,"v":4.686}}}},{"f":22,"t":2.5,"l_":{"f":27,"t":2.5,"l_":{"f":1,"t":1.5,"l_":{"l":true,"v":1.079},"r_":{"f":12,"t":1.5,"l_":{"f":31,"t":3.5,"l_":{"f":19,"t":1.5,"l_":{"l":true,"v":1.786},"r_":{"l":true,"v":1.9}},"r_":{"f":1,"t":3.0,"l_":{"l":true,"v":2.157},"r_":{"l":true,"v":2.01}}},"r_":{"l":true,"v":2.657}}},"r_":{"f":33,"t":3.5,"l_":{"f":6,"t":2.5,"l_":{"f":14,"t":2.5,"l_":{"f":11,"t":1.5,"l_":{"l":true,"v":2.629},"r_":{"l":true,"v":2.667}},"r_":{"l":true,"v":2.814}},"r_":{"l":true,"v":2.442}},"r_":{"l":true,"v":3.019}}},"r_":{"f":17,"t":3.5,"l_":{"f":9,"t":2.5,"l_":{"f":32,"t":3.5,"l_":{"l":true,"v":2.543},"r_":{"f":29,"t":3.5,"l_":{"l":true,"v":2.757},"r_":{"f":5,"t":3.5,"l_":{"f":1,"t":3.0,"l_":{"l":true,"v":3.034},"r_":{"l":true,"v":2.957}},"r_":{"l":true,"v":3.15}}}},"r_":{"f":26,"t":3.5,"l_":{"f":27,"t":2.5,"l_":{"l":true,"v":2.671},"r_":{"f":29,"t":3.5,"l_":{"f":12,"t":2.5,"l_":{"l":true,"v":2.843},"r_":{"l":true,"v":3.005}},"r_":{"l":true,"v":3.171}}},"r_":{"f":16,"t":1.5,"l_":{"l":true,"v":3.038},"r_":{"f":21,"t":3.5,"l_":{"f":29,"t":3.5,"l_":{"f":4,"t":2.5,"l_":{"l":true,"v":3.321},"r_":{"l":true,"v":3.143}},"r_":{"f":11,"t":3.5,"l_":{"f":22,"t":3.5,"l_":{"l":true,"v":3.468},"r_":{"l":true,"v":3.4}},"r_":{"l":true,"v":3.543}}},"r_":{"f":18,"t":4.5,"l_":{"f":25,"t":4.5,"l_":{"l":true,"v":3.522},"r_":{"l":true,"v":3.7}},"r_":{"l":true,"v":3.971}}}}}},"r_":{"f":6,"t":3.5,"l_":{"f":3,"t":2.5,"l_":{"l":true,"v":3.4},"r_":{"f":1,"t":3.5,"l_":{"l":true,"v":3.634},"r_":{"l":true,"v":3.857}}},"r_":{"f":7,"t":4.5,"l_":{"f":3,"t":3.5,"l_":{"l":true,"v":3.843},"r_":{"l":true,"v":4.004}},"r_":{"f":1,"t":4.5,"l_":{"l":true,"v":4.181},"r_":{"l":true,"v":4.5}}}}}},{"f":22,"t":2.5,"l_":{"f":33,"t":2.5,"l_":{"f":10,"t":3.5,"l_":{"f":31,"t":2.5,"l_":{"f":24,"t":2.0,"l_":{"l":true,"v":1.629},"r_":{"l":true,"v":1.843}},"r_":{"f":14,"t":1.5,"l_":{"f":28,"t":2.0,"l_":{"l":true,"v":1.885},"r_":{"f":33,"t":1.5,"l_":{"l":true,"v":2.067},"r_":{"l":true,"v":2.2}}},"r_":{"l":true,"v":2.486}}},"r_":{"l":true,"v":2.623}},"r_":{"f":29,"t":3.5,"l_":{"l":true,"v":2.524},"r_":{"f":7,"t":2.5,"l_":{"f":10,"t":2.5,"l_":{"l":true,"v":2.886},"r_":{"l":true,"v":3.114}},"r_":{"l":true,"v":2.686}}}},"r_":{"f":14,"t":3.5,"l_":{"f":34,"t":3.5,"l_":{"f":14,"t":2.5,"l_":{"f":5,"t":2.5,"l_":{"l":true,"v":2.68},"r_":{"f":17,"t":2.5,"l_":{"f":14,"t":1.5,"l_":{"l":true,"v":3.086},"r_":{"l":true,"v":3.024}},"r_":{"f":10,"t":2.5,"l_":{"l":true,"v":2.829},"r_":{"l":true,"v":2.886}}}},"r_":{"f":25,"t":3.5,"l_":{"l":true,"v":2.996},"r_":{"f":4,"t":2.5,"l_":{"l":true,"v":3.324},"r_":{"l":true,"v":3.493}}}},"r_":{"f":14,"t":1.5,"l_":{"l":true,"v":2.81},"r_":{"f":21,"t":3.5,"l_":{"f":1,"t":3.5,"l_":{"l":true,"v":3.221},"r_":{"f":16,"t":2.5,"l_":{"f":24,"t":4.5,"l_":{"l":true,"v":3.362},"r_":{"l":true,"v":3.215}},"r_":{"f":20,"t":3.5,"l_":{"f":30,"t":4.5,"l_":{"l":true,"v":3.476},"r_":{"f":22,"t":3.5,"l_":{"l":true,"v":3.429},"r_":{"l":true,"v":3.385}}},"r_":{"l":true,"v":3.579}}}},"r_":{"f":20,"t":3.5,"l_":{"l":true,"v":3.381},"r_":{"f":22,"t":4.5,"l_":{"f":4,"t":3.5,"l_":{"l":true,"v":3.614},"r_":{"l":true,"v":3.726}},"r_":{"f":16,"t":2.5,"l_":{"l":true,"v":3.79},"r_":{"l":true,"v":4.085}}}}}}},"r_":{"f":17,"t":4.5,"l_":{"f":11,"t":3.5,"l_":{"f":3,"t":3.5,"l_":{"l":true,"v":3.514},"r_":{"l":true,"v":3.754}},"r_":{"f":29,"t":3.5,"l_":{"l":true,"v":4.057},"r_":{"l":true,"v":4.0}}},"r_":{"f":6,"t":4.5,"l_":{"l":true,"v":4.257},"r_":{"l":true,"v":4.7}}}}},{"f":20,"t":2.5,"l_":{"f":30,"t":2.5,"l_":{"f":22,"t":1.5,"l_":{"f":34,"t":1.5,"l_":{"l":true,"v":1.657},"r_":{"l":true,"v":1.778}},"r_":{"l":true,"v":2.2}},"r_":{"f":5,"t":3.5,"l_":{"f":26,"t":2.5,"l_":{"l":true,"v":2.171},"r_":{"f":23,"t":3.5,"l_":{"f":27,"t":3.5,"l_":{"l":true,"v":2.503},"r_":{"l":true,"v":2.643}},"r_":{"l":true,"v":2.791}}},"r_":{"f":16,"t":2.5,"l_":{"f":2,"t":1.5,"l_":{"l":true,"v":2.657},"r_":{"f":10,"t":3.0,"l_":{"l":true,"v":3.0},"r_":{"l":true,"v":3.076}}},"r_":{"l":true,"v":3.529}}}},"r_":{"f":12,"t":3.5,"l_":{"f":34,"t":3.5,"l_":{"f":12,"t":2.5,"l_":{"f":15,"t":2.5,"l_":{"l":true,"v":2.594},"r_":{"f":25,"t":4.5,"l_":{"l":true,"v":2.834},"r_":{"l":true,"v":3.0}}},"r_":{"f":29,"t":3.5,"l_":{"f":5,"t":3.5,"l_":{"l":true,"v":2.996},"r_":{"l":true,"v":3.143}},"r_":{"f":6,"t":2.5,"l_":{"l":true,"v":3.372},"r_":{"l":true,"v":3.5}}}},"r_":{"f":16,"t":1.5,"l_":{"f":10,"t":1.5,"l_":{"l":true,"v":2.7},"r_":{"f":7,"t":1.5,"l_":{"l":true,"v":3.029},"r_":{"f":5,"t":3.5,"l_":{"l":true,"v":3.143},"r_":{"l":true,"v":3.234}}}},"r_":{"f":4,"t":3.5,"l_":{"f":8,"t":3.5,"l_":{"f":17,"t":2.5,"l_":{"f":5,"t":2.5,"l_":{"l":true,"v":3.076},"r_":{"l":true,"v":3.258}},"r_":{"f":23,"t":3.5,"l_":{"f":31,"t":4.5,"l_":{"l":true,"v":3.086},"r_":{"l":true,"v":3.362}},"r_":{"f":0,"t":3.5,"l_":{"f":30,"t":4.5,"l_":{"l":true,"v":3.5},"r_":{"l":true,"v":3.671}},"r_":{"l":true,"v":3.378}}}},"r_":{"f":11,"t":1.5,"l_":{"l":true,"v":3.243},"r_":{"f":21,"t":3.5,"l_":{"f":23,"t":3.5,"l_":{"l":true,"v":3.638},"r_":{"l":true,"v":3.372}},"r_":{"f":4,"t":2.5,"l_":{"l":true,"v":3.807},"r_":{"l":true,"v":3.662}}}}},"r_":{"l":true,"v":3.9}}}},"r_":{"f":18,"t":3.5,"l_":{"l":true,"v":3.336},"r_":{"f":8,"t":4.5,"l_":{"f":34,"t":4.5,"l_":{"f":4,"t":3.5,"l_":{"l":true,"v":3.864},"r_":{"l":true,"v":4.023}},"r_":{"l":true,"v":4.238}},"r_":{"f":6,"t":4.5,"l_":{"l":true,"v":4.378},"r_":{"l":true,"v":4.714}}}}}}],"fi_oq":{"Q1":0.0101,"Q2":0.0067,"Q3":0.0089,"Q4":0.0129,"Q5":0.0025,"Q6":0.0161,"Q7":0.01,"Q8":0.0057,"Q9":0.0152,"Q10":0.0157,"Q11":0.0085,"Q12":0.0315,"Q13":0.0174,"Q14":0.025,"Q15":0.0453,"Q16":0.0351,"Q17":0.0074,"Q18":0.049,"Q19":0.0029,"Q20":0.0511,"Q21":0.0261,"Q22":0.0354,"Q23":0.3988,"Q24":0.0233,"Q25":0.0051,"Q26":0.0036,"Q27":0.009,"Q28":0.0096,"Q29":0.0063,"Q30":0.0282,"Q31":0.0108,"Q32":0.0174,"Q33":0.0109,"Q34":0.0291,"Q35":0.0092},"fi_sat":{"Q1":0.0,"Q2":0.0,"Q3":0.0,"Q4":0.0,"Q5":0.0,"Q6":0.0,"Q7":0.0,"Q8":0.0,"Q9":0.0,"Q10":0.0,"Q11":0.0,"Q12":0.0,"Q13":0.0,"Q14":0.0,"Q15":0.0,"Q16":0.0,"Q17":0.0,"Q18":0.0,"Q19":0.0,"Q20":0.0,"Q21":0.0,"Q22":0.0,"Q23":0.0,"Q24":0.0,"Q25":0.0,"Q26":0.0,"Q27":0.0,"Q28":0.0,"Q29":0.0,"Q30":0.0,"Q31":0.0,"Q32":0.0,"Q33":0.0,"Q34":1.0,"Q35":0.0},"fi_int":{"Q1":0.0,"Q2":0.0,"Q3":0.0,"Q4":0.0,"Q5":0.0,"Q6":0.0,"Q7":0.0,"Q8":0.0,"Q9":0.0,"Q10":0.0,"Q11":0.0,"Q12":0.0,"Q13":0.0,"Q14":0.0,"Q15":0.0,"Q16":0.0,"Q17":0.0,"Q18":0.0,"Q19":0.0,"Q20":0.0,"Q21":0.0,"Q22":0.0033,"Q23":0.0,"Q24":0.0,"Q25":0.0,"Q26":0.0,"Q27":0.0042,"Q28":0.0,"Q29":0.0,"Q30":0.0,"Q31":0.0035,"Q32":0.0,"Q33":0.0021,"Q34":0.0,"Q35":0.9869}}';
+        const MD = JSON.parse(_MD);
+
+        // --- GLOBAL STATE ---
+        // --- حالة التطبيق العامة ---
+        let currentLang = 'en'; // Defaults to English | الافتراضي الإنجليزية
+        let currentScreen = 0;  // Controls the displayed tab index | علامة تبويب الشاشة النشطة
+        let showAllQuestions = false; // Collapse toggle for profile page | خيار طي/إظهار كافة الأسئلة الـ 35
+
+        // User Quality Perceptions state initialized to middle score (3)
+        // تهيئة تصورات المستخدم لجودة الخدمات عند القيمة المتوسطة (3) لكل الأسئلة
+        let qv = {};
+        for (let i = 1; i <= 35; i++) {
+            qv[`Q${i}`] = 3;
+        }
+
+        // Delta state for policy simulation screen (-2 to +2 range)
+        // تهيئة التعديل المقترح لمحاكاة السيناريوهات والسياسات (بين -2 و +2)
+        let delta = { Q23: 0, Q24: 0, Q15: 0, Q16: 0, Q18: 0, Q20: 0 };
+
+        // Constant indicators
+        const KEY_QS = ["Q23", "Q24", "Q15", "Q16", "Q18", "Q20", "Q34", "Q35"];
+        const SIM_QS = ["Q23", "Q24", "Q15", "Q16", "Q18", "Q20"];
+
+        // Chart.js instance placeholders to prevent overlap memory leaks
+        // متغيرات لحفظ المراجع للرسومات البيانية لتفادي تسرب الذاكرة عند التحديث المباشر
+        let resultsChartInstance = null;
+        let simChartInstance = null;
+
+        // --- MULTILINGUAL DICTIONARIES ---
+        // --- القواميس اللغوية ونظام التعريب ---
+        const Q_LABELS = {
+            en: {
+                Q1: "Website navigation ease", Q2: "Service access simplicity", Q3: "Clear & intuitive layout",
+                Q4: "Easy to find information", Q5: "System response speed", Q6: "Processing speed satisfaction",
+                Q7: "Transaction speed (no delays)", Q8: "Consistent system availability",
+                Q9: "Accuracy & error-free service", Q10: "Correct information delivery",
+                Q11: "Good error handling", Q12: "Reliable data processing",
+                Q13: "Prompt query responses", Q14: "Quick staff/system response",
+                Q15: "Support & help availability", Q16: "Complaint & feedback handling",
+                Q17: "Personal data security", Q18: "Secure transaction handling",
+                Q19: "Clear privacy policies", Q20: "Trust in data handling",
+                Q21: "Accessible to all citizens", Q22: "Disability accessibility",
+                Q23: "Arabic language availability", Q24: "Mobile device accessibility",
+                Q25: "Reasonable service charges", Q26: "Benefits outweigh costs",
+                Q27: "Cost-effectiveness", Q28: "Direct citizen benefits",
+                Q29: "Government efficiency improvement", Q30: "Effective service integration",
+                Q31: "Wide range of services", Q32: "Overall system functionality",
+                Q33: "Meets service needs", Q34: "Overall satisfaction rating",
+                Q35: "Intention to continue using"
+            },
+            ar: {
+                Q1: "سهولة تصفح الموقع الإلكتروني", Q2: "بساطة الوصول إلى الخدمات", Q3: "تصميم واجهة واضح وبديهي",
+                Q4: "سهولة العثور على المعلومات المطلوبة", Q5: "سرعة استجابة النظام التقني", Q6: "الرضا عن سرعة معالجة المعاملة",
+                Q7: "سرعة المعاملة بالكامل دون تأخير", Q8: "توفر النظام للعمل بشكل مستمر ودائم",
+                Q9: "دقة الخدمة وخلوها من الأخطاء والعيوب", Q10: "تقديم المعلومات بشكل صحيح وخالٍ من الخلل",
+                Q11: "التعامل الجيد مع الأخطاء التقنية", Q12: "معالجة موثوقة للبيانات المدخلة",
+                Q13: "الردود السريعة والمباشرة على الاستفسارات", Q14: "سرعة استجابة الموظفين أو الرد الآلي",
+                Q15: "توفر الدعم الفني والمساعدة للمستخدمين", Q16: "كفاءة معالجة الشكاوى والملاحظات",
+                Q17: "أمن وحماية البيانات الشخصية للمواطن", Q18: "معالجة آمنة ومحمية للمعاملات المالية",
+                Q19: "وضوح سياسات الخصوصية والسرية", Q20: "الثقة في طريقة التعامل مع البيانات وإدارتها",
+                Q21: "سهولة وصول الخدمة لكافة فئات المواطنين", Q22: "إتاحة تصفح الخدمة لذوي الاحتياجات الخاصة",
+                Q23: "توفر الخدمات باللغة العربية", Q24: "سهولة تصفح الخدمة عبر الهواتف الذكية",
+                Q25: "رسوم معقولة ومناسبة مقابل الخدمة", Q26: "الفوائد المجناة تفوق التكاليف المالية",
+                Q27: "الفعالية المالية مقارنة بالجهد المبذول", Q28: "تحقيق منافع وفوائد مباشرة للمواطنين",
+                Q29: "تحسين وتطوير كفاءة العمل الحكومي العام", Q30: "التكامل والترابط الفعال بين الخدمات الحكومية",
+                Q31: "تغطية باقة واسعة ومتنوعة من الخدمات", Q32: "الأداء الوظيفي العام والمتكامل للنظام",
+                Q33: "تلبية الاحتياجات الفعلية لمقدمي الطلبات", Q34: "تقييم الرضا العام والشامل عن النظام",
+                Q35: "نية ورغبة الاستمرار في استخدام هذه الخدمات"
+            }
+        };
+
+        const TRANSLATIONS = {
+            en: {
+                title: "Sudan E-Government Decision Support",
+                sub_text: "Random Forest ML • N=216 • 35 Quality Dimensions • SAT R²=1.00 • INT R²=0.996 • OQ R²=0.942",
+                footer_text: "AI-POI-Sudan Dashboard • Z.AI Research 2026 • Targets: Satisfaction (SAT), Intention (INT), Overall Quality (OQ)",
+                nav_profile: "👤 Profile",
+                nav_results: "📊 Results",
+                nav_simulation: "🔬 Simulation",
+                nav_recs: "📋 Recommendations",
+                strongly_disagree: "Strongly Disagree",
+                strongly_agree: "Strongly Agree",
+                key_predictors: "🔑 KEY PREDICTORS",
+                high_impact: "High Impact",
+                dimension_samples: "📋 DIMENSION SAMPLES",
+                show_all_btn: "▼ Show all 35 questions",
+                collapse_btn: "▲ Collapse Questions",
+                predict_outcomes_btn: "🔮 Predict Outcomes",
+                skip_sim_btn: "🔬 Skip to Simulation",
+                profile_title: "Citizen Profile & Quality Perceptions",
+                profile_desc: "Rate each quality dimension on a 1–5 scale based on your experience with Sudan's e-government services. Highlighted items are the strongest predictors of service quality.",
+                results_title: "Prediction Results",
+                ml_predictions_header: "ML MODEL PREDICTIONS — RANDOM FOREST",
+                sat_label: "Satisfaction (SAT)",
+                int_label: "Intention to Use (INT)",
+                oq_label: "Overall Quality (OQ)",
+                dominant_driver_title: "🎯 DOMINANT DRIVER",
+                arabic_availability: "Arabic Language Availability",
+                dominant_driver_desc: "feature importance for Overall Quality",
+                driver_interpretation_text: "Your Q23 score: <strong>{score}/5</strong>. {advise}",
+                improving_arabic_advise: "Improving Arabic language support would have the largest single impact on Overall Quality.",
+                strong_arabic_advise: "Strong Arabic support is maintained — focus secondary effort on Q15, Q16, and Q18.",
+                model_fidelity_title: "📌 MODEL FIDELITY",
+                top_10_features_title: "TOP 10 FEATURES — OVERALL QUALITY IMPORTANCE",
+                sat_model: "SAT Model",
+                int_model: "INT Model",
+                oq_model: "OQ Model",
+                sat_note: "Q34 drives 100%",
+                int_note: "Q35 drives 98.7%",
+                oq_note: "Q23 drives 36.6%",
+                high_sat: "High Satisfaction",
+                mod_sat: "Moderate Satisfaction",
+                low_sat: "Needs Improvement",
+                high_int: "Strong Usage Intent",
+                mod_int: "Moderate Intent",
+                low_int: "Low Intent",
+                high_oq: "High Quality",
+                mod_oq: "Moderate Quality",
+                low_oq: "Below Average",
+                sim_title: "Policy Scenario Simulation",
+                sim_desc: "Model the impact of improving specific quality dimensions on predicted outcomes. Use this tool to prioritize where to invest resources.",
+                improvement_controls: "🎛️ IMPROVEMENT CONTROLS",
+                predicted_impact: "📊 PREDICTED IMPACT",
+                before_after_chart_title: "BEFORE / AFTER — SELECTED DIMENSIONS",
+                reset_all_btn: "↩ Reset all sliders",
+                decline: "-2 (decline)",
+                no_change: "0 (no change)",
+                improve: "+2 (improve)",
+                current_label: "Current",
+                scenario_label: "Scenario",
+                was_label: "was",
+                interpretation_title: "💡 INTERPRETATION",
+                adjust_sliders_instruction: "↑ Adjust sliders above to simulate policy scenarios",
+                sim_bullet_point: "• Improving <strong>{q}</strong> ({qLabel}) from <strong>{before}</strong> to <strong style='color:{color}'>{after}</strong>: Overall Quality expected to {direction} by <strong style='color:#E8B84B'>{diff}</strong> points (this dimension: <span style='color:#7A8BA0'>{importance}%</span> importance).",
+                increase_dir: "increase",
+                decrease_dir: "decrease",
+                recs_title: "Policy Recommendations",
+                recs_desc: "Evidence-based guidance for Sudanese e-government decision-makers, generated from the ML analysis of 216 citizen survey responses.",
+                action_items_count_label: "Action Items",
+                rec_card_items_subtitle: " recommendations",
+                methodology_notes_title: "📌 METHODOLOGY NOTES",
+                meth_note_1: "• Dataset: <strong style='color:#F0EBE0'>216 survey responses</strong> from Sudanese e-government users, 35 quality dimensions (Q1–Q35), 5-point Likert scale.",
+                meth_note_2: "• Algorithm: <strong style='color:#F0EBE0'>Random Forest Regression</strong> (300 estimators, min_samples_split=4, min_samples_leaf=2, seed=42).",
+                meth_note_3: "• Performance: SAT R²=1.000, INT R²=0.996, Overall Quality R²=0.942.",
+                meth_note_4: "• Feature importance calculated via Gini impurity reduction.",
+                meth_note_5: "• Recommendations should be validated through stakeholder consultation before implementation."
+            },
+            ar: {
+                title: "لوحة دعم اتخاذ القرار للحكومة الإلكترونية في السودان",
+                sub_text: "تعلم الآلة (الغابة العشوائية) • العدد=216 • 35 بعداً للجودة • معامل تحديد SAT R²=1.00 • INT R²=0.996 • OQ R²=0.942",
+                footer_text: "لوحة تحكم تفاعلية AI-POI السودان • مركز أبحاث Z.AI للعام 2026 • الأهداف المستهدفة: الرضا العام (SAT)، نية الاستخدام (INT)، الجودة الكلية (OQ)",
+                nav_profile: "👤 الملف الشخصي",
+                nav_results: "📊 التنبؤات والنتائج",
+                nav_simulation: "🔬 محاكاة السياسات",
+                nav_recs: "📋 التوصيات والمقترحات",
+                strongly_disagree: "غير موافق تماماً",
+                strongly_agree: "موافق تماماً",
+                key_predictors: "🔑 المحددات الأساسية الأكثر تأثيراً",
+                high_impact: "تأثير قوي جدًا",
+                dimension_samples: "📋 عينات من أبعاد الجودة المتبقية",
+                show_all_btn: "▼ إظهار كافة الأسئلة الـ 35 المتبقية",
+                collapse_btn: "▲ طي وإخفاء الأسئلة المتبقية",
+                predict_outcomes_btn: "🔮 تنبؤ بالنتائج الكلية",
+                skip_sim_btn: "🔬 تخطي لمحاكاة السياسات",
+                profile_title: "ملف جودة الخدمة ورأي المواطن",
+                profile_desc: "قم بتقييم كل بعد من أبعاد جودة الخدمة الحكومية الإلكترونية في السودان بناء على مقياس من 1 إلى 5. العناصر المميزة بلون مختلف هي الأقوى تأثيراً وتنبؤاً بالجودة العامة.",
+                results_title: "تنبؤات النموذج والنتائج الكلية",
+                ml_predictions_header: "تنبؤات نماذج الذكاء الاصطناعي (خوارزمية الغابات العشوائية)",
+                sat_label: "الرضا العام (SAT)",
+                int_label: "نية ورغبة الاستمرار بالاستخدام (INT)",
+                oq_label: "الجودة الكلية للخدمات (OQ)",
+                dominant_driver_title: "🎯 المحرك الأكثر تأثيراً للجودة",
+                arabic_availability: "توفر الخدمات باللغة العربية",
+                dominant_driver_desc: "من أهمية الخصائص للتأثير على الجودة الكلية",
+                driver_interpretation_text: "تقييمك لتوفر اللغة العربية (Q23): <strong>{score}/5</strong>. {advise}",
+                improving_arabic_advise: "إن تحسين دعم اللغة العربية عبر المواقع سيعطي أكبر دفعة مفردة للجودة الكلية.",
+                strong_arabic_advise: "تم الحفاظ على دعم ممتاز للغة العربية - ركز جهودك التالية على الدعم التقني (Q15)، معالجة الشكاوى (Q16)، والأمان (Q18).",
+                model_fidelity_title: "📌 دقة وموثوقية النماذج",
+                top_10_features_title: "أهم 10 أبعاد مؤثرة على الجودة الكلية طبقاً للنموذج",
+                sat_model: "نموذج الرضا (SAT)",
+                int_model: "نموذج نية الاستخدام (INT)",
+                oq_model: "نموذج الجودة العامة (OQ)",
+                sat_note: "سؤال 34 يقود 100% من النموذج",
+                int_note: "سؤال 35 يقود 98.7% من النموذج",
+                oq_note: "سؤال 23 يقود 36.6% من النموذج",
+                high_sat: "رضا مرتفع وممتاز",
+                mod_sat: "رضا متوسط",
+                low_sat: "يحتاج إلى تطوير وتدخل عاجل",
+                high_int: "رغبة قوية جداً بالاستخدام",
+                mod_int: "رغبة متوسطة بالاستخدام",
+                low_int: "رغبة ضعيفة جداً بالاستخدام",
+                high_oq: "جودة ممتازة",
+                mod_oq: "جودة متوسطة",
+                low_oq: "أقل من المتوسط",
+                sim_title: "محاكاة سيناريوهات وسياسات التحسين",
+                sim_desc: "قم بمحاكاة وقياس أثر تطوير جوانب معينة من جودة الخدمات على المخرجات العامة المتمثلة في الرضا والنية والجودة الكلية، لتحديد أين ينبغي استثمار الموارد المالية والبشرية.",
+                improvement_controls: "🎛️ لوحة التحكم في مقاييس التطوير المقترحة",
+                predicted_impact: "📊 الأثر المتوقع للتحسين",
+                before_after_chart_title: "النتائج الحالية مقابل النتائج المقترحة للأبعاد المحددة",
+                reset_all_btn: "↩ إعادة تعيين المقاييس الافتراضية",
+                decline: "-2 (تراجع وتدهور)",
+                no_change: "0 (بدون تعديل)",
+                improve: "+2 (تطوير وتحسين)",
+                current_label: "التقييم الحالي",
+                scenario_label: "التقييم المقترح",
+                was_label: "كان",
+                interpretation_title: "💡 التفسير وقراءة البيانات الناتجة",
+                adjust_sliders_instruction: "↑ قم بتحريك أشرطة التمرير أعلاه لمحاكاة سياسات التطوير وقياس الأثر",
+                sim_bullet_point: "• تطوير <strong>{q}</strong> ({qLabel}) من تقييم <strong>{before}</strong> إلى تقييم <strong style='color:{color}'>{after}</strong>: من المتوقع أن {direction} الجودة الكلية بمقدار <strong style='color:#E8B84B'>{diff}</strong> نقطة (هذا البعد يمثل <span style='color:#7A8BA0'>{importance}%</span> من الأهمية الإجمالية في النموذج).",
+                increase_dir: "يرتفع",
+                decrease_dir: "ينخفض",
+                recs_title: "التوصيات الإستراتيجية لصناع القرار",
+                recs_desc: "إرشادات مبنية على الأدلة والمخرجات الإحصائية والبرمجية، مصممة لمساعدة مديري ومسؤولي الحكومة الإلكترونية بالسودان، وتم استنباطها من التحليل المتقدم لـ 216 استبياناً.",
+                action_items_count_label: "خطط العمل المباشرة",
+                rec_card_items_subtitle: " توصيات إستراتيجية",
+                methodology_notes_title: "📌 ملاحظات ومعلومات حول المنهجية المتبعة",
+                meth_note_1: "• حجم العينة: استبيانات مرجعية لـ <strong style='color:#F0EBE0'>216 مستخدماً</strong> للخدمات الإلكترونية في السودان تغطي 35 بُعداً للجودة (Q1-Q35) بمقياس ليكرت الخماسي.",
+                meth_note_2: "• خوارزمية التعلم: <strong style='color:#F0EBE0'>شجر الغابات العشوائية للتنبؤ</strong> (300 شجرة تنبؤ، الحد الأدنى للانقسام=4، بذرة عشوائية=42).",
+                meth_note_3: "• دقة الموثوقية: نموذج الرضا R²=1.000، نية الاستخدام R²=0.996، الجودة العامة R²=0.942.",
+                meth_note_4: "• حساب أهمية المزايا تم عبر قياس مقدار خفض معامل جيني لعدم النقاء.",
+                meth_note_5: "• يجب التحقق والمراجعة الميدانية لهذه التوصيات مع الشركاء المحليين قبل إطلاق خطط الاستثمار."
+            }
+        };
+
+        // --- PALETTE CONSTANTS MATCHING CSS ---
+        // --- الثوابت اللونية لخدمة عناصر الرسم ورسم مؤشرات الأداء ---
+        const C = {
+            sand: "#C8A96E", deep: "#0E1721", teal: "#27A080", rust: "#D05A3E",
+            gold: "#E8B84B", ivory: "#F0EBE0", slate: "#334155", muted: "#7A8BA0",
+            bg: "#0B1520", card: "#121F30", border: "#1E2F45", accent: "#2A4A6E"
+        };
+
+        const scoreColor = v => v >= 4.2 ? C.teal : v >= 3.2 ? C.gold : v >= 2.2 ? C.sand : C.rust;
+
+        // --- RANDOM FOREST INFERENCE FUNCTIONS ---
+        // --- دوال استدلال وحساب مخرجات نموذج الغابة العشوائية ---
+        function inferTree(node, x) {
+            while (!node.l) {
+                node = x[node.f] <= node.t ? node.l_ : node.r_;
+            }
+            return node.v;
+        }
+
+        function inferForest(forest, x) {
+            let s = 0;
+            for (const t of forest) s += inferTree(t, x);
+            return s / forest.length;
+        }
+
+        // Returns prediction targets based on feature scores
+        // تقوم بحساب التنبؤات الثلاثة بناء على مدخلات تقييم المستهلكين
+        function predictAll(qvObj) {
+            const x = Array.from({ length: 35 }, (_, i) => qvObj[`Q${i + 1}`] ?? 3);
+            const sat = Math.min(5, Math.max(1, Math.round(inferForest(MD.sat_forest, x))));
+            const int_ = Math.min(5, Math.max(1, Math.round(inferForest(MD.int_forest, x))));
+            const oq = Math.min(5, Math.max(1.0, parseFloat(inferForest(MD.oq_forest, x).toFixed(3))));
+            return { sat, int: int_, oq };
+        }
+
+        // --- UI DRAWING & UTILITY FUNCTIONS ---
+        // --- دوال رسم الواجهات وإدارة الأحداث في واجهة المستخدم ---
+
+        // Updates DOM layout direction on active language toggle
+        // تقوم بتعديل لغة وتوجه واجهة المستخدم بالكامل وحفظ الاختيار
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.getElementById('lang-switch-btn').innerText = currentLang === 'en' ? 'العربية' : 'English';
+
+            if (currentLang === 'ar') {
+                document.body.classList.add('rtl');
+                document.body.setAttribute('dir', 'rtl');
+            } else {
+                document.body.classList.remove('rtl');
+                document.body.removeAttribute('dir');
+            }
+
+            updateHeader();
+            renderNavigation();
+            renderActiveScreen();
+        }
+
+        function updateHeader() {
+            document.getElementById('header-title-text').innerText = TRANSLATIONS[currentLang].title;
+            document.getElementById('header-sub-text').innerText = TRANSLATIONS[currentLang].sub_text;
+            document.getElementById('footer-text').innerText = TRANSLATIONS[currentLang].footer_text;
+        }
+
+        function renderNavigation() {
+            const nav = document.getElementById('navigation-bar');
+            const items = [
+                { icon: "👤", label: TRANSLATIONS[currentLang].nav_profile },
+                { icon: "📊", label: TRANSLATIONS[currentLang].nav_results },
+                { icon: "🔬", label: TRANSLATIONS[currentLang].nav_simulation },
+                { icon: "📋", label: TRANSLATIONS[currentLang].nav_recs }
+            ];
+
+            nav.innerHTML = items.map((item, index) => `
+                <button class="nav-btn ${currentScreen === index ? 'active' : ''}" onclick="switchScreen(${index})">
+                    <span>${item.icon}</span> ${item.label}
+                </button>
+            `).join('');
+        }
+
+        function switchScreen(index) {
+            currentScreen = index;
+            renderNavigation();
+            renderActiveScreen();
+        }
+
+        // Main Router rendering different views dynamically
+        // موجه التطبيق الرئيسي لعرض الشاشات النشطة باستدعاء الدوال الفرعية
+        function renderActiveScreen() {
+            const area = document.getElementById('main-content-area');
+            area.innerHTML = ''; // Clear container | مسح حاوي الشاشة المفتوحة حالياً
+
+            // Re-render based on screen index
+            if (currentScreen === 0) {
+                renderProfileScreen(area);
+            } else if (currentScreen === 1) {
+                renderResultsScreen(area);
+            } else if (currentScreen === 2) {
+                renderSimScreen(area);
+            } else if (currentScreen === 3) {
+                renderRecsScreen(area);
+            }
+        }
+
+        // --- RENDER SCREEN 0: USER PROFILE ---
+        // --- رسم وتجهيز الشاشة الأولى: تعبئة وتحديث ملف الجودة الشخصي للمستخدم ---
+        function renderProfileScreen(container) {
+            const t = TRANSLATIONS[currentLang];
+            const qLabels = Q_LABELS[currentLang];
+
+            // Render baseline container with profile elements
+            container.innerHTML = `
+                <div class="fade-in">
+                    <div style="margin-bottom: 22px;">
+                        <h2 style="color: var(--sand-color); font-size: 21px; margin-bottom: 6px;">${t.profile_title}</h2>
+                        <p style="color: var(--muted-color); font-size: 13px; line-height: 1.5;">${t.profile_desc}</p>
+                    </div>
+
+                    <div class="profile-grid">
+                        <div id="key-predictors-sliders">
+                            <div style="color: var(--gold-color); font-size: 12px; font-weight: 800; letter-spacing: 1px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                                ${t.key_predictors} <span class="chip chip-gold">${t.high_impact}</span>
+                            </div>
+                            <!-- Sliders for key variables rendered here -->
+                        </div>
+
+                        <div>
+                            <div style="color: var(--muted-color); font-size: 12px; font-weight: 800; letter-spacing: 1px; margin-bottom: 15px;">
+                                ${t.dimension_samples}
+                            </div>
+                            <div id="dimension-samples-sliders">
+                                <!-- Sliders for sample questions rendered here -->
+                            </div>
+
+                            <button class="btn-secondary" id="show-all-btn" style="width: 100%; margin-top: 10px;" onclick="toggleShowAllQuestions()">
+                                ${showAllQuestions ? t.collapse_btn : t.show_all_btn}
+                            </button>
+
+                            <div id="all-questions-collapsible" class="${showAllQuestions ? 'fade-in' : 'hidden'}" style="margin-top: 15px;">
+                                <!-- Hidden extra questions loaded on collapse toggle -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action buttons at bottom -->
+                    <div style="display: flex; justify-content: center; margin-top: 30px; gap: 15px; flex-wrap: wrap;">
+                        <button class="btn-primary" onclick="switchScreen(1)">${t.predict_outcomes_btn}</button>
+                        <button class="btn-secondary" onclick="switchScreen(2)">${t.skip_sim_btn}</button>
+                    </div>
+                </div>
+            `;
+
+            // Render Slider lists for the profile screen
+            const keyArea = document.getElementById('key-predictors-sliders');
+            KEY_QS.forEach(q => {
+                keyArea.appendChild(createSliderNode(q, qLabels[q], qv[q], true, val => {
+                    qv[q] = val;
+                }));
+            });
+
+            const sampleArea = document.getElementById('dimension-samples-sliders');
+            const samplesList = ["Q1", "Q5", "Q9", "Q13", "Q17", "Q21"];
+            samplesList.forEach(q => {
+                sampleArea.appendChild(createSliderNode(q, qLabels[q], qv[q], false, val => {
+                    qv[q] = val;
+                }));
+            });
+
+            if (showAllQuestions) {
+                const collArea = document.getElementById('all-questions-collapsible');
+                Object.keys(qLabels).forEach(q => {
+                    // Filter out already displayed elements
+                    if (!KEY_QS.includes(q) && !samplesList.includes(q)) {
+                        collArea.appendChild(createSliderNode(q, qLabels[q], qv[q], false, val => {
+                            qv[q] = val;
+                        }));
+                    }
+                });
+            }
+        }
+
+        // Toggle questions collapse button
+        // معالجة تبديل طي وإظهار بقية الأسئلة
+        function toggleShowAllQuestions() {
+            showAllQuestions = !showAllQuestions;
+            renderActiveScreen();
+        }
+
+        // Helper to construct interactive Slider markup
+        // دالة مساعدة لإنشاء وإرجاع شريط تمرير تفاعلي ديناميكياً لتحديث التقييمات
+        function createSliderNode(q, label, value, isKey, onChangeCallback) {
+            const div = document.createElement('div');
+            div.className = `slider-wrapper ${isKey && q === 'Q23' ? 'highlight' : ''}`;
+
+            const t = TRANSLATIONS[currentLang];
+            const color = scoreColor(value);
+
+            div.innerHTML = `
+                <div class="slider-header">
+                    <span class="slider-title"><strong>${q}:</strong> ${label}</span>
+                    <span class="slider-value-badge" style="background-color: ${color}">${value}</span>
+                </div>
+                <input type="range" min="1" max="5" step="1" value="${value}" style="accent-color: ${isKey ? 'var(--sand-color)' : 'var(--teal-color)'}">
+                <div class="slider-footer">
+                    <span>${t.strongly_disagree}</span>
+                    <span>${t.strongly_agree}</span>
+                </div>
+            `;
+
+            // Bind update event triggers
+            const rangeInput = div.querySelector('input[type="range"]');
+            rangeInput.addEventListener('input', e => {
+                const val = parseInt(e.target.value);
+                onChangeCallback(val);
+                // Dynamically update UI score values
+                div.querySelector('.slider-value-badge').innerText = val;
+                div.querySelector('.slider-value-badge').style.backgroundColor = scoreColor(val);
+            });
+
+            return div;
+        }
+
+        // --- RENDER SCREEN 1: PREDICTION RESULTS ---
+        // --- رسم الشاشة الثانية: عرض نتائج التنبؤ المباشرة وحساب مؤشرات جودة الأداء ---
+        function renderResultsScreen(container) {
+            const t = TRANSLATIONS[currentLang];
+            const pred = predictAll(qv);
+
+            // Construct notes values based on thresholds
+            let satNote = pred.sat >= 4 ? t.high_sat : pred.sat >= 3 ? t.mod_sat : t.low_sat;
+            let intNote = pred.int >= 4 ? t.high_int : pred.int >= 3 ? t.mod_int : t.low_int;
+            let oqNote = pred.oq >= 4 ? t.high_oq : pred.oq >= 3.2 ? t.mod_oq : t.low_oq;
+
+            container.innerHTML = `
+                <div class="fade-in">
+                    <h2 style="color: var(--sand-color); font-size: 21px; margin-bottom: 18px;">${t.results_title}</h2>
+
+                    <div class="dashboard-card">
+                        <div style="color: var(--muted-color); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; margin-bottom: 20px;">
+                            ${t.ml_predictions_header}
+                        </div>
+                        <div class="gauge-flex-container">
+                            ${generateGaugeSVG(t.sat_label, pred.sat, 5, satNote)}
+                            ${generateGaugeSVG(t.int_label, pred.int, 5, intNote)}
+                            ${generateGaugeSVG(t.oq_label, pred.oq, 5, oqNote)}
+                        </div>
+                    </div>
+
+                    <div class="results-sub-grid">
+                        <div class="dashboard-card" style="margin-bottom:0;">
+                            <div style="color: var(--gold-color); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; margin-bottom: 15px;">
+                                ${t.dominant_driver_title}
+                            </div>
+                            <div class="driver-card-header">
+                                <div class="driver-avatar">Q23</div>
+                                <div class="driver-desc-area">
+                                    <div class="driver-desc-title">${t.arabic_availability}</div>
+                                    <div class="driver-desc-accent">${(MD.fi_oq["Q23"] * 100).toFixed(1)}% ${t.dominant_driver_desc}</div>
+                                </div>
+                            </div>
+                            <div class="driver-interpretation-text">
+                                ${t.driver_interpretation_text
+                    .replace('{score}', qv["Q23"] || 3)
+                    .replace('{advise}', (qv["Q23"] || 3) < 4 ? t.improving_arabic_advise : t.strong_arabic_advise)}
+                            </div>
+                        </div>
+
+                        <div class="dashboard-card" style="margin-bottom:0;">
+                            <div style="color: var(--muted-color); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; margin-bottom: 15px;">
+                                ${t.model_fidelity_title}
+                            </div>
+                            
+                            <div style="display:flex; flex-direction:column; gap:12px;">
+                                ${generateFidelityRow(t.sat_model, "1.000", "0.000", t.sat_note)}
+                                ${generateFidelityRow(t.int_model, "0.996", "0.066", t.int_note)}
+                                ${generateFidelityRow(t.oq_model, "0.942", "0.181", t.oq_note)}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bar Chart for feature importances -->
+                    <div class="dashboard-card" style="margin-top: 20px;">
+                        <div style="color: var(--muted-color); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; margin-bottom: 15px;">
+                            ${t.top_10_features_title}
+                        </div>
+                        <div style="position: relative; height: 260px; width: 100%;">
+                            <canvas id="results-features-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Load feature importances horizontal bar chart
+            setTimeout(() => {
+                renderTopFeaturesChart();
+            }, 50);
+        }
+
+        // Constructs SVG Gauge dynamically with customizable properties
+        // إنشاء مؤشر القياس SVG تفاعلياً بناء على القيم ونسب المخرجات
+        function generateGaugeSVG(label, value, max, note) {
+            const color = scoreColor(value);
+            const pct = (value - 1) / (max - 1);
+            const R = 40, cx = 52, cy = 48;
+            const sa = Math.PI * 0.85, ea = Math.PI * 2.15;
+            const arc = ea - sa;
+            const fa = arc * pct;
+
+            const tp = a => [cx + R * Math.cos(a), cy + R * Math.sin(a)];
+            const [sx, sy] = tp(sa);
+            const [ex, ey] = tp(sa + fa);
+            const [bx, by] = tp(ea);
+
+            const pathBg = `M ${sx} ${sy} A ${R} ${R} 0 1 1 ${bx} ${by}`;
+            const pathFill = pct > 0.02 ? `M ${sx} ${sy} A ${R} ${R} 0 ${fa > Math.PI ? 1 : 0} 1 ${ex} ${ey}` : '';
+            const displayValue = value % 1 === 0 ? value : value.toFixed(2);
+
+            return `
+                <div class="gauge-card">
+                    <svg width="104" height="75" viewBox="0 0 104 75" style="display: block; margin: 0 auto;">
+                        <path d="${pathBg}" fill="none" stroke="${C.border}" stroke-width="7" stroke-linecap="round"/>
+                        ${pct > 0.02 ? `<path d="${pathFill}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round"/>` : ''}
+                        <text x="${cx}" y="${cy + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="${color}">${displayValue}</text>
+                        <text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="9" fill="${C.muted}">/${max}</text>
+                    </svg>
+                    <div class="gauge-label">${label}</div>
+                    ${note ? `<div class="gauge-note">${note}</div>` : ''}
+                </div>
+            `;
+        }
+
+        function generateFidelityRow(label, r2, rmse, note) {
+            return `
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.03); padding-bottom: 6px;">
+                    <span style="color: var(--ivory-color); font-weight: 600;">${label}</span>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <span style="color: var(--teal-color); font-weight: 700;">R²=${r2}</span>
+                        <span style="color: var(--muted-color); font-size: 11px;">RMSE=${rmse}</span>
+                        <span class="chip" style="font-size: 8px;">${note}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Renders Horizontal bar chart showing Feature importances
+        // دالة رسم بياني تعرض أهم 10 محددات لجودة النظام الإلكتروني
+        function renderTopFeaturesChart() {
+            const ctx = document.getElementById('results-features-chart').getContext('2d');
+
+            // Extract top 10 features sorted
+            const fiData = Object.entries(MD.fi_oq)
+                .sort((a, b) => b[1] - a[1]).slice(0, 10)
+                .map(([q, v]) => ({
+                    name: q,
+                    imp: parseFloat((v * 100).toFixed(1)),
+                    score: qv[q] || 3,
+                    label: Q_LABELS[currentLang][q]
+                }));
+
+            const chartLabels = fiData.map(d => `${d.name}: ${d.label.slice(0, 25)}...`);
+            const chartData = fiData.map(d => d.imp);
+            const barColors = fiData.map((d, i) => d.name === "Q23" ? C.sand : i < 3 ? C.teal : C.accent);
+
+            if (resultsChartInstance) {
+                resultsChartInstance.destroy();
+            }
+
+            // ChartJS Configuration
+            resultsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: chartLabels,
+                    datasets: [{
+                        data: chartData,
+                        backgroundColor: barColors,
+                        borderRadius: 4,
+                        borderWidth: 0,
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const index = context.dataIndex;
+                                    const dataItem = fiData[index];
+                                    return `${dataItem.imp}% Importance | Your Score: ${dataItem.score}/5`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: C.muted, font: { size: 10 } }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: {
+                                color: C.ivory,
+                                font: { size: 11 },
+                                crossAlign: 'start'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- RENDER SCREEN 2: POLICY SCENARIO SIMULATION ---
+        // --- رسم الشاشة الثالثة: محاكاة السيناريوهات وحساب مخرجات التعديلات المقترحة ---
+        function renderSimScreen(container) {
+            const t = TRANSLATIONS[currentLang];
+            const qLabels = Q_LABELS[currentLang];
+
+            // Reconstruct simulated qv values
+            const simQv = { ...qv };
+            SIM_QS.forEach(q => {
+                simQv[q] = Math.min(5, Math.max(1, (qv[q] || 3) + delta[q]));
+            });
+
+            // Run Random Forest for base and simulated outcomes
+            const base = predictAll(qv);
+            const sim = predictAll(simQv);
+
+            const oqDiff = (sim.oq - base.oq).toFixed(3);
+            const satDiff = sim.sat - base.sat;
+            const intDiff = sim.int - base.int;
+
+            container.innerHTML = `
+                <div class="fade-in">
+                    <h2 style="color: var(--sand-color); font-size: 21px; margin-bottom: 6px;">${t.sim_title}</h2>
+                    <p style="color: var(--muted-color); font-size: 13px; margin-bottom: 20px;">${t.sim_desc}</p>
+
+                    <div class="profile-grid">
+                        <div>
+                            <div class="dashboard-card">
+                                <div style="color: var(--gold-color); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; margin-bottom: 15px;">
+                                    ${t.improvement_controls}
+                                </div>
+                                
+                                <div id="sim-sliders-container">
+                                    <!-- Sim sliders will render here dynamically -->
+                                </div>
+
+                                <button class="btn-secondary" style="width: 100%; font-size: 12px; margin-top: 10px; padding: 10px;" onclick="resetSimulationDeltas()">
+                                    ${t.reset_all_btn}
+                                </button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <!-- Simulated predicted impact -->
+                            <div class="dashboard-card" style="padding: 16px 20px;">
+                                <div style="color: var(--gold-color); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; margin-bottom: 15px;">
+                                    ${t.predicted_impact}
+                                </div>
+                                
+                                <div style="display: flex; justify-content: space-around; gap: 10px;">
+                                    ${generateImpactMetricCol(t.oq_label, base.oq, sim.oq, oqDiff, true)}
+                                    ${generateImpactMetricCol(t.sat_label, base.sat, sim.sat, satDiff, false)}
+                                    ${generateImpactMetricCol(t.int_label, base.int, sim.int, intDiff, false)}
+                                </div>
+                            </div>
+
+                            <!-- Sim comparison grouped chart -->
+                            <div class="dashboard-card">
+                                <div style="color: var(--muted-color); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; margin-bottom: 15px;">
+                                    ${t.before_after_chart_title}
+                                </div>
+                                <div style="position: relative; height: 160px; width: 100%;">
+                                    <canvas id="sim-comparison-chart"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Dynamic text-based interpretation card -->
+                            <div id="sim-interpretation-area">
+                                <!-- Bullet points interpreting active improvements -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Draw active sim delta sliders
+            const simControlsArea = document.getElementById('sim-sliders-container');
+            SIM_QS.forEach(q => {
+                simControlsArea.appendChild(createSimSliderNode(q, qLabels[q], qv[q] || 3, simQv[q], delta[q], newVal => {
+                    delta[q] = newVal;
+                    // Cascade re-render on active updates
+                    renderActiveScreen();
+                }));
+            });
+
+            // Draw dynamic interpretation card bullets
+            const interpArea = document.getElementById('sim-interpretation-area');
+            const changedQs = SIM_QS.filter(q => delta[q] !== 0);
+
+            if (changedQs.length > 0) {
+                let bulletHtml = `<div class="dashboard-card" style="border-color: var(--teal-color); background-color: rgba(39, 160, 128, 0.05);">
+                    <div style="color: var(--teal-color); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; margin-bottom: 10px;">
+                        ${t.interpretation_title}
+                    </div>`;
+
+                changedQs.forEach(q => {
+                    const diffValue = (predictAll(simQv).oq - base.oq).toFixed(3);
+                    const direction = parseFloat(diffValue) > 0 ? t.increase_dir : t.decrease_dir;
+                    bulletHtml += `
+                        <p style="color: var(--ivory-color); font-size: 12px; margin-bottom: 8px; line-height: 1.6;">
+                            ${t.sim_bullet_point
+                            .replace('{q}', q)
+                            .replace('{qLabel}', qLabels[q])
+                            .replace('{before}', qv[q] || 3)
+                            .replace('{after}', simQv[q])
+                            .replace('{direction}', direction)
+                            .replace('{diff}', Math.abs(diffValue).toFixed(3))
+                            .replace('{importance}', (MD.fi_oq[q] * 100).toFixed(1))
+                            .replace('{color}', scoreColor(simQv[q]))}
+                        </p>
+                    `;
+                });
+                bulletHtml += '</div>';
+                interpArea.innerHTML = bulletHtml;
+            } else {
+                interpArea.innerHTML = `
+                    <div class="dashboard-card" style="border-style: dashed; padding: 15px 10px;">
+                        <p style="color: var(--muted-color); font-size: 12px; text-align: center;">
+                            ${t.adjust_sliders_instruction}
+                        </p>
+                    </div>
+                `;
+            }
+
+            // Draw comparison Grouped bar chart
+            setTimeout(() => {
+                renderSimComparisonChart(simQv);
+            }, 50);
+        }
+
+        function resetSimulationDeltas() {
+            delta = { Q23: 0, Q24: 0, Q15: 0, Q16: 0, Q18: 0, Q20: 0 };
+            renderActiveScreen();
+        }
+
+        // Custom Slider with incremental Delta step adjustments
+        // شريط تعديل مخصص لمعالجة سياسة سيناريو المقترح بالتحسين أو التدهور
+        function createSimSliderNode(q, label, baseVal, simVal, currentDelta, onDeltaChange) {
+            const div = document.createElement('div');
+            div.className = 'slider-wrapper';
+            if (currentDelta !== 0) {
+                div.className += ' highlight';
+            }
+
+            const t = TRANSLATIONS[currentLang];
+            const color = scoreColor(simVal);
+            const deltaSign = currentDelta > 0 ? "+" : "";
+
+            div.innerHTML = `
+                <div class="slider-header">
+                    <span class="slider-title" style="font-size: 12px;"><strong>${q}:</strong> ${label.slice(0, 32)}...</span>
+                    <span style="font-size: 12px; color: var(--muted-color);">
+                        ${baseVal} → <strong style="color: ${color}">${simVal}</strong>
+                        ${currentDelta !== 0 ? `<span style="color: ${currentDelta > 0 ? 'var(--teal-color)' : 'var(--rust-color)'}; margin-left: 4px;">(${deltaSign}${currentDelta})</span>` : ''}
+                    </span>
+                </div>
+                <input type="range" min="-2" max="2" step="1" value="${currentDelta}" style="accent-color: var(--sand-color);">
+                <div class="slider-footer">
+                    <span>${t.decline}</span>
+                    <span style="color: ${currentDelta === 0 ? 'var(--teal-color)' : 'var(--muted-color)'};">${t.no_change}</span>
+                    <span>${t.improve}</span>
+                </div>
+            `;
+
+            const input = div.querySelector('input[type="range"]');
+            input.addEventListener('input', e => {
+                onDeltaChange(parseInt(e.target.value));
+            });
+
+            return div;
+        }
+
+        function generateImpactMetricCol(label, baseVal, simVal, diff, isOq) {
+            const parsedDiff = parseFloat(diff);
+            const sign = parsedDiff > 0 ? "▲ +" : parsedDiff < 0 ? "▼ " : "— ";
+            const colorClass = parsedDiff > 0 ? C.teal : parsedDiff < 0 ? C.rust : C.muted;
+
+            const baseDisp = isOq ? baseVal.toFixed(2) : baseVal;
+            const simDisp = isOq ? simVal.toFixed(2) : simVal;
+
+            return `
+                <div style="text-align: center; flex: 1;">
+                    <div style="color: var(--muted-color); font-size: 10px; margin-bottom: 4px; line-height: 1.2;">${label}</div>
+                    <div style="font-size: 21px; font-weight: 800; color: ${scoreColor(simVal)}; line-height: 1.1;">
+                        ${simDisp}
+                    </div>
+                    <div style="font-size: 10px; color: var(--muted-color); margin-top: 2px;">
+                        ${TRANSLATIONS[currentLang].was_label} ${baseDisp}
+                    </div>
+                    <div style="font-size: 11px; font-weight: 700; margin-top: 3px; color: ${colorClass};">
+                        ${sign}${diff}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Comparison bar chart drawing (Current vs Simulated/Scenario)
+        // دالة رسم بياني تعرض المقارنة المباشرة للتقييم الحالي والمقترح للسيناريو
+        function renderSimComparisonChart(simQv) {
+            const ctx = document.getElementById('sim-comparison-chart').getContext('2d');
+
+            const chartDataBefore = SIM_QS.map(q => qv[q] || 3);
+            const chartDataAfter = SIM_QS.map(q => simQv[q]);
+
+            if (simChartInstance) {
+                simChartInstance.destroy();
+            }
+
+            simChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: SIM_QS,
+                    datasets: [
+                        {
+                            label: TRANSLATIONS[currentLang].current_label,
+                            data: chartDataBefore,
+                            backgroundColor: C.slate,
+                            borderRadius: 3
+                        },
+                        {
+                            label: TRANSLATIONS[currentLang].scenario_label,
+                            data: chartDataAfter,
+                            backgroundColor: C.sand,
+                            borderRadius: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: C.ivory, font: { size: 9 } }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: C.ivory, font: { size: 10 } }
+                        },
+                        y: {
+                            min: 0,
+                            max: 5,
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                            ticks: { color: C.muted, font: { size: 9 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- RENDER SCREEN 3: STRATEGIC POLICY RECOMMENDATIONS ---
+        // --- رسم الشاشة الرابعة والأخيرة: صياغة التوصيات الإستراتيجية ديناميكياً بناءً على تقييم المستخدم للخدمة ---
+        function renderRecsScreen(container) {
+            const t = TRANSLATIONS[currentLang];
+            const pred = predictAll(qv);
+
+            // Dynamic logic checking critical thresholds for recommendations priority
+            // قائمة التوصيات وقواعدها الشرطية لقياس جودة الأبعاد
+            const recs = [];
+
+            // Case 1: Arabic Language availability (Q23 is < 4)
+            if ((qv.Q23 || 3) < 4) {
+                recs.push({
+                    priority: currentLang === 'en' ? "CRITICAL" : "أولوية قصوى",
+                    icon: "🌐",
+                    color: C.rust,
+                    title: currentLang === 'en' ? "Prioritize Arabic Language Support (Q23)" : "تفعيل الدعم الكامل للغة العربية كأولوية قصوى (Q23)",
+                    body: currentLang === 'en'
+                        ? `Arabic language availability (Q23: ${qv.Q23 || 3}/5) is the single strongest predictor of Overall Quality (${(MD.fi_oq.Q23 * 100).toFixed(1)}% importance). Full Arabic support across all portals, forms, and communications is non-negotiable for citizen adoption. Immediate investment in Arabic localization and content translation is recommended.`
+                        : `يعد توفر الخدمات باللغة العربية (Q23: ${qv.Q23 || 3}/5) هو المحدد الفردي الأقوى للتأثير على مستويات الجودة العامة للخدمة الإلكترونية وبمعدل تأثير يبلغ ${(MD.fi_oq.Q23 * 100).toFixed(1)}%. الدعم العربي الكامل عبر كافة البوابات والوثائق لا يقبل النقاش لضمان تفاعل المستخدمين. نوصي بتخصيص ميزانيات فورية للتعريب الشامل للمحتوى الرقمي.`,
+                    impact: currentLang === 'en' ? "~36.6% of Quality Variance" : "يقود ~36.6% من تباين الجودة"
+                });
+            }
+
+            // Case 2: Help Desk & feedback handling (Q15 and Q16)
+            if ((qv.Q15 || 3) < 4 || (qv.Q16 || 3) < 4) {
+                recs.push({
+                    priority: currentLang === 'en' ? "HIGH" : "أولوية مرتفعة",
+                    icon: "🎧",
+                    color: C.gold,
+                    title: currentLang === 'en' ? "Strengthen Citizen Support & Complaint Handling (Q15, Q16)" : "تقوية الدعم الفني للمواطنين ونظام إدارة الشكاوى (Q15, Q16)",
+                    body: currentLang === 'en'
+                        ? `Support availability (Q15: ${qv.Q15 || 3}/5) and complaint handling (Q16: ${qv.Q16 || 3}/5) collectively contribute ~10% to Overall Quality. Establishing a 24/7 citizen help center, multilingual FAQ portal, and a streamlined feedback/complaints system would directly improve these scores and overall quality perception.`
+                        : `يساهم توفر الدعم للمواطنين (Q15: ${qv.Q15 || 3}/5) ونظام إدارة الشكاوى (Q16: ${qv.Q16 || 3}/5) بحوالي 10% مجتمعة في تقييم الجودة الكلية. تأسيس مركز اتصال وتواصل على مدار الساعة، وإنشاء قاعدة بيانات أسئلة مكررة سهلة، من شأنه تعزيز ثقة المستخدمين بشكل مباشر وسريع.`,
+                    impact: currentLang === 'en' ? "~10% combined importance" : "~10% من الأهمية الإجمالية"
+                });
+            }
+
+            // Case 3: Trust & Transaction security (Q18 and Q20)
+            if ((qv.Q18 || 3) < 4 || (qv.Q20 || 3) < 4) {
+                recs.push({
+                    priority: currentLang === 'en' ? "HIGH" : "أولوية مرتفعة",
+                    icon: "🔐",
+                    color: C.gold,
+                    title: currentLang === 'en' ? "Invest in Security Infrastructure & Trust (Q18, Q20)" : "الاستثمار في البنية التحتية الأمنية وبناء جدار الثقة (Q18, Q20)",
+                    body: currentLang === 'en'
+                        ? `Transaction security (Q18: ${qv.Q18 || 3}/5) and data trust (Q20: ${qv.Q20 || 3}/5) are critical barriers to adoption. Implementing ISO 27001 standards, visible security certifications, and transparent privacy policies will improve citizen trust in e-government platforms.`
+                        : `يمثل أمان المعاملات المالية (Q18: ${qv.Q18 || 3}/5) ومستوى الثقة ببيانات المواطنين (Q20: ${qv.Q20 || 3}/5) حجر الزاوية لإقناع المواطنين بالتحول الرقمي. نوصي بتبني معايير الأمان العالمية ISO 27001، وإظهار شهادات التشفير بشكل مرئي لرفع ثقة المستخدمين بالمنصات الحكومية.`,
+                    impact: currentLang === 'en' ? "~9% combined importance" : "~9% من الأهمية الإجمالية"
+                });
+            }
+
+            // Case 4: Mobile adaptation (Q24)
+            if ((qv.Q24 || 3) < 4) {
+                recs.push({
+                    priority: currentLang === 'en' ? "MEDIUM" : "أولوية متوسطة",
+                    icon: "📱",
+                    color: C.teal,
+                    title: currentLang === 'en' ? "Expand Mobile-First Access Strategy (Q24)" : "التوسع في إستراتيجية تصفح الخدمات عبر الهواتف (Q24)",
+                    body: currentLang === 'en'
+                        ? `Mobile accessibility (Q24: ${qv.Q24 || 3}/5) reflects a growing need given Sudan's mobile penetration rates. Responsive web design, dedicated Android/iOS apps, and low-bandwidth modes for regions with limited connectivity would significantly improve this dimension.`
+                        : `يعكس معيار سهولة تصفح الخدمات عبر الموبايل (Q24: ${qv.Q24 || 3}/5) حاجة ملحة في السودان نظراً لتفوق استخدام الهواتف. ننصح بتطبيق سياسة التصميم المرن للمواقع الإلكترونية، وتطوير تطبيقات أندرويد و iOS، وتوفير خيارات خفيفة تناسب شبكات الاتصال ذات النطاق المحدود.`,
+                    impact: currentLang === 'en' ? "~3.5% importance" : "يقود ~3.5% من الأهمية"
+                });
+            }
+
+            // Constant: Strategic system baseline recommendation
+            recs.push({
+                priority: currentLang === 'en' ? "STRATEGIC" : "توجيه إستراتيجي",
+                icon: "🏛️",
+                color: C.sand,
+                title: currentLang === 'en' ? "Implement Multi-Dimensional Quality Improvement" : "إطلاق برنامج حكومي شامل متكامل الأبعاد لتطوير الجودة",
+                body: currentLang === 'en'
+                    ? `This ML analysis confirms that Overall Quality is genuinely multi-dimensional. The top 10 features account for ~68% of predictive power. A holistic improvement roadmap — Arabic language (Q23), responsiveness (Q15-Q16), security (Q18-Q20), and mobile access (Q24) — will produce the highest return on investment for e-government service improvement in Sudan.`
+                    : `تؤكد التحليلات المبنية على خوارزميات تعلم الآلة أن جودة المنصات الإلكترونية هي مسألة متعددة الأبعاد والزوايا، حيث تغطي أهم 10 جوانب قرابة 68% من القوة التنبؤية للنموذج. وضع خارطة طريق متكاملة تشمل اللغة العربية (Q23)، سرعة الدعم (Q15-Q16)، الأمان المالي (Q18-Q20)، وسهولة تصفح الموبايل (Q24)، ستوفر أعلى عائد مادي وحوكمي للحكومة السودانية وسكانها.`,
+                impact: currentLang === 'en' ? "Systemic & long-term" : "شامل المدى وبعيد المدى"
+            });
+
+            // Sort recommendation list based on priority weight
+            const priorityWeight = { "CRITICAL": 0, "أولوية قصوى": 0, "HIGH": 1, "أولوية مرتفعة": 1, "MEDIUM": 2, "أولوية متوسطة": 2, "STRATEGIC": 3, "توجيه إستراتيجي": 3 };
+            recs.sort((a, b) => priorityWeight[a.priority] - priorityWeight[b.priority]);
+
+            container.innerHTML = `
+                <div class="fade-in">
+                    <h2 style="color: var(--sand-color); font-size: 21px; margin-bottom: 6px;">${t.recs_title}</h2>
+                    <p style="color: var(--muted-color); font-size: 13px; margin-bottom: 20px;">${t.recs_desc}</p>
+
+                    <!-- Stats overview row -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 22px;">
+                        ${generateRecMetricCard("⭐", t.oq_label, pred.oq.toFixed(2), "/5.00")}
+                        ${generateRecMetricCard("😊", t.sat_label, pred.sat, "/5")}
+                        ${generateRecMetricCard("🎯", t.int_label, pred.int, "/5")}
+                        ${generateRecMetricCard("📋", t.action_items_count_label, recs.length, t.rec_card_items_subtitle)}
+                    </div>
+
+                    <!-- List of dynamic recommendation cards -->
+                    <div id="recs-cards-list-container">
+                        ${recs.map(r => `
+                            <div class="rec-item-card" style="border-left-color: ${r.color}; border-right-color: ${r.color};">
+                                <div class="rec-item-top">
+                                    <div class="rec-title-group">
+                                        <span style="font-size: 20px;">${r.icon}</span>
+                                        <span class="chip" style="background-color: ${r.color}20; color: ${r.color}; border-color: ${r.color}40;">${r.priority}</span>
+                                        <span class="rec-title-text">${r.title}</span>
+                                    </div>
+                                    <span class="rec-impact-label" style="color: ${r.color};">${r.impact}</span>
+                                </div>
+                                <p class="rec-body-text">${r.body}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Methodology info card -->
+                    <div class="dashboard-card" style="margin-top: 25px; background-color: rgba(200, 169, 110, 0.03); border-color: var(--border-color);">
+                        <div style="color: var(--sand-color); font-size: 11px; font-weight: 800; letter-spacing: 1.2px; margin-bottom: 10px;">
+                            ${t.methodology_notes_title}
+                        </div>
+                        <div style="color: var(--muted-color); font-size: 12px; line-height: 1.8;">
+                            <div>${t.meth_note_1}</div>
+                            <div>${t.meth_note_2}</div>
+                            <div>${t.meth_note_3}</div>
+                            <div>${t.meth_note_4}</div>
+                            <div>${t.meth_note_5}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateRecMetricCard(icon, label, val, subText) {
+            return `
+                <div class="dashboard-card" style="padding: 14px 18px; display: flex; gap: 14px; align-items: center; margin-bottom: 0;">
+                    <span style="font-size: 24px;">${icon}</span>
+                    <div>
+                        <div style="color: var(--muted-color); font-size: 10px; line-height: 1.2;">${label}</div>
+                        <div style="color: var(--ivory-color); font-size: 20px; font-weight: 800; margin-top: 2px; line-height: 1;">
+                            ${val}<span style="color: var(--muted-color); font-size: 11px; font-weight: 400;">${subText}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- APP INITIALIZATION ---
+        // --- تهيئة وتشغيل التطبيق بمجرد اكتمال تحميل الصفحة ---
+        window.onload = function () {
+            // Setup base layout triggers and default text variables
+            updateHeader();
+            renderNavigation();
+            renderActiveScreen();
+        };
+    </script>
+</body>
+
+</html>
